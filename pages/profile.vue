@@ -19,7 +19,7 @@
     </div>
 
     <div class="tabs">
-      <button v-for="t in tabs" :key="t" :class="{ on: tab === t }" @click="tab = t">{{ t }}</button>
+      <button v-for="t in tabs" :key="t" :class="{ on: tab === t }" :disabled="disabledTabs.includes(t)" :title="disabledTabs.includes(t) ? 'Not available yet' : undefined" @click="tab = t">{{ t }}</button>
     </div>
 
     <!-- Personal: personal details + government IDs -->
@@ -184,6 +184,8 @@ const api = useApi()
 const me = useMe()
 const session = useSession()
 const tabs = ['Personal', 'Employment', 'Contact', 'MDR', 'Certificates', 'Settings']
+// Shown greyed out and not clickable for now.
+const disabledTabs = ['Certificates']
 const tab = ref('Personal')
 const { data: bgRes, refresh: refreshBg } = await useAsyncData('profile-bg', () => api('/auth/profile/background').catch(() => null), { server: false })
 const bg = computed(() => bgRes.value || null)
