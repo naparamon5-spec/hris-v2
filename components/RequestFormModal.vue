@@ -35,7 +35,7 @@
           <div class="field"><label for="rf-applied">Applied Hours</label><input id="rf-applied" :value="appliedHours" class="input ro" readonly tabindex="-1"></div>
           <div class="field"><label for="rf-remaining">Current Remaining</label><input id="rf-remaining" :value="remaining" class="input ro" readonly tabindex="-1"></div>
         </div>
-        <small class="m hint">Applied Hours: From–To less a 1-hour break on spans of 5 hours or more. Up to 45 days back.</small>
+        <small class="m hint">Applied Hours: daily From–To time (less a 1-hour lunch) × number of days. Up to 45 days back.</small>
       </template>
 
       <!-- ===== Call Approval: one date, one or more time rows ===== -->
@@ -255,13 +255,21 @@ const timeHrs = computed(() => {
   return `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`
 })
 
-// Applied Hours as H:MM, computed like the mobile app: the From–To span, less a
-// 1-hour break when it is 5 hours or more (08:00 AM–06:00 PM → 9:00).
+// Applied Hours as H:MM, the same as the server stores it (hris_server legacyHours):
+// the daily From–To time (less a 1-hour lunch when it covers 12–1 PM) × the number of
+// days. 08:00 AM–06:00 PM over 3 days → 9:00 × 3 = 27:00 (not the 57h clock span).
 const appliedHours = computed(() => {
   const from = new Date(f.dateFrom), to = new Date(f.dateTo)
-  if (!f.dateFrom || !f.dateTo || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return '0:00'
-  let mins = Math.max(0, Math.round((to - from) / 60000))
-  if (mins >= 300) mins -= 60
+  if (!f.dateFrom || !f.dateTo || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to < from) return '0:00'
+  const DAY = 86400000
+  const diff = to - from
+  const days = Math.floor(diff / DAY) + 1
+  const rem = diff % DAY
+  let perDay = Math.floor(rem / 3600000) * 60 + Math.floor((rem % 3600000) / 60000)
+  const h1 = from.getHours() || 24
+  const h2 = to.getHours() || 24
+  if (h1 <= 12 && h2 >= 13) perDay -= 60
+  const mins = Math.max(0, perDay) * days
   return `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`
 })
 

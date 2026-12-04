@@ -23,24 +23,24 @@
       </div>
       <div class="card day-card">
         <div class="day-head">
-          <h3 class="day-title">{{ q.trim() ? `Search in ${monthLabel}` : dayName }}</h3>
+          <h3 class="day-title">{{ dayName }}</h3>
           <div class="counts">
             <span class="cnt loa"><b>{{ dayCount.leave }}</b> LOA</span>
             <span class="cnt ca"><b>{{ dayCount.call }}</b> CA</span>
           </div>
         </div>
-        <!-- Search: names or leave types across the whole month shown on the calendar. -->
-        <input v-model="q" class="input day-search" type="search" aria-label="Search who's out this month" :placeholder="`Search name, LOA or CA in ${monthLabel}`">
+        <!-- Search: names or LOA / CA within the selected day only. -->
+        <input v-model="q" class="input day-search" type="search" aria-label="Search who's out on the selected day" placeholder="Search name, LOA or CA on this day">
         <p v-if="loading" class="empty">Loading…</p>
         <p v-else-if="loadError" class="empty">{{ loadError }}</p>
         <div v-else-if="people.length">
-          <div v-for="(p, i) in pageRows" :key="p.day + p.name + p.type + i" class="person" :class="{ jump: q.trim() }" @click="q.trim() && pickDay(p.day)">
+          <div v-for="(p, i) in pageRows" :key="p.name + p.type + i" class="person">
             <span class="av">{{ initialsOf(p.name) }}</span>
-            <div><b>{{ p.name }}</b><small v-if="q.trim()" class="m">{{ shortDay(p.day) }}</small></div>
+            <div><b>{{ p.name }}</b></div>
             <span class="badge" :class="p.kind === 'leave' ? 'badge-red' : 'badge-ok'">{{ p.kind === 'leave' ? 'LOA' : 'CA' }}</span>
           </div>
         </div>
-        <p v-else-if="q.trim()" class="empty">No one matches "{{ q.trim() }}" in {{ monthLabel }}</p>
+        <p v-else-if="q.trim()" class="empty">No one matches "{{ q.trim() }}" on {{ dayName }}</p>
         <p v-else class="empty">🎉 Full attendance</p>
         <Pager v-model:page="page" :pages="pages" :total="total" :size="size" />
       </div>
@@ -91,16 +91,12 @@ const days = computed(() => new Date(year.value, month.value + 1, 0).getDate())
 const monthLabel = computed(() => new Date(year.value, month.value, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))
 const dayPeople = (d) => byDay.value[d] || []
 const q = ref('')
-// No search: the selected day. With a search: every match in the month, by date.
+// The selected day's people, filtered by the search (name or LOA / CA).
 const people = computed(() => {
   const needle = q.value.trim().toLowerCase()
-  if (!needle) return dayPeople(sel.value).map(p => ({ ...p, day: sel.value }))
-  return Object.keys(byDay.value).map(Number).sort((a, b) => a - b).flatMap(d =>
-    byDay.value[d].filter(p => `${p.name} ${p.type}`.toLowerCase().includes(needle)).map(p => ({ ...p, day: d })))
+  const list = dayPeople(sel.value)
+  return needle ? list.filter(p => `${p.name} ${p.type}`.toLowerCase().includes(needle)) : list
 })
-const shortDay = (d) => new Date(year.value, month.value, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-// Clicking a search result selects that day on the calendar.
-const pickDay = (d) => { sel.value = d; q.value = '' }
 // LOA / CA counts for the selected day.
 const tally = (list) => ({ leave: list.filter(p => p.kind === 'leave').length, call: list.filter(p => p.kind === 'call').length })
 const dayCount = computed(() => tally(people.value))
@@ -163,6 +159,4 @@ const goToday = () => { year.value = now.getFullYear(); month.value = now.getMon
 .person div { flex: 1; display: flex; flex-direction: column; }
 .av { width: 38px; height: 38px; border-radius: 50%; background: var(--ardent-navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .78rem; }
 .day-search { width: 100%; margin-bottom: .5rem; }
-.person.jump { cursor: pointer; border-radius: 10px; }
-.person.jump:hover { background: #fafafa; }
 </style>
