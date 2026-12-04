@@ -187,6 +187,8 @@ const tabs = ['Personal', 'Employment', 'Contact', 'MDR', 'Certificates', 'Setti
 // Shown greyed out and not clickable for now.
 const disabledTabs = ['Certificates']
 const tab = ref('Personal')
+// Never land on a disabled tab (e.g. a stale state or a scripted click).
+watch(tab, (t) => { if (disabledTabs.includes(t)) tab.value = 'Personal' })
 const { data: bgRes, refresh: refreshBg } = await useAsyncData('profile-bg', () => api('/auth/profile/background').catch(() => null), { server: false })
 const bg = computed(() => bgRes.value || null)
 const { data: mdr } = await useAsyncData('profile-mdr', () => api('/auth/profile/mdr').catch(() => null), { server: false })
