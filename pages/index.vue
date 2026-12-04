@@ -27,13 +27,38 @@
 
     <div class="two">
       <div>
-        <h3 class="section-title">Quick actions</h3>
-        <div class="actions">
-          <NuxtLink v-for="(t, key) in quick" :key="key" :to="`/requests/${key}?new=1`" class="action">
-            <span class="icon-tile"><AppIcon :name="t.icon" /></span>
-            <div><b>{{ t.title }}</b><small>{{ t.desc }}</small></div>
-            <AppIcon name="plus" class="add" />
-          </NuxtLink>
+        <div class="sec-row">
+          <h3 class="section-title">Who's out today</h3>
+          <NuxtLink to="/whos-out" class="view-all">View calendar <AppIcon name="chevron" :size="13" /></NuxtLink>
+        </div>
+        <!-- One panel: today's date + LOA / CA counts, then who's out (same data as Who's Out). -->
+        <div class="wo">
+          <div class="wo-head">
+            <div class="wo-date"><span class="wo-day">{{ now.getDate() }}</span><span class="wo-mon">{{ now.toLocaleDateString('en-US', { month: 'short' }) }}</span></div>
+            <div class="wo-sum">
+              <b>{{ !outLoaded ? 'Checking…' : outToday.length ? `${outToday.length} ${outToday.length === 1 ? 'person' : 'people'} out` : 'Full attendance' }}</b>
+              <small>{{ now.toLocaleDateString('en-US', { weekday: 'long' }) }}</small>
+            </div>
+            <div class="wo-counts">
+              <span class="pill loa"><i />{{ outCount.loa }} LOA</span>
+              <span class="pill ca"><i />{{ outCount.ca }} CA</span>
+            </div>
+          </div>
+          <ul v-if="outToday.length" class="wo-list">
+            <li v-for="(p, i) in outToday.slice(0, 2)" :key="p.name + p.type + i">
+              <NuxtLink to="/whos-out" class="wo-row">
+                <span class="wo-av" :class="p.type === 'CA' ? 'ca' : 'loa'">{{ initialsOf(p.name) }}</span>
+                <span class="wo-name">{{ p.name }}</span>
+                <span class="wo-tag" :class="p.type === 'CA' ? 'ca' : 'loa'">{{ p.type === 'CA' ? 'Call Approval' : 'On Leave' }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
+          <div v-else-if="outLoaded" class="wo-empty">
+            <span class="wo-empty-ic"><AppIcon name="check" :size="20" /></span>
+            <div><b>Everyone is in today</b><small>No leaves or call approvals filed for today.</small></div>
+          </div>
+          <div v-else class="wo-empty"><small>Loading…</small></div>
+          <NuxtLink v-if="outToday.length > 2" to="/whos-out" class="wo-more">+{{ outToday.length - 2 }} more</NuxtLink>
         </div>
       </div>
       <div>
@@ -115,12 +140,26 @@ const icons = ['calendar', 'shield']
 const h = new Date().getHours()
 const greeting = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-const quick = {
-  'leave-of-absence': requestTypes['leave-of-absence'],
-  overtime: requestTypes.overtime,
-  'call-approval': requestTypes['call-approval'],
-  'manual-arrival-departure': requestTypes['manual-arrival-departure']
-}
+// Who's out today — GET /hris/whosout for this month (same as the Who's Out page), kept to
+// people whose LOA / CA range covers today.
+const initialsOf = (n) => String(n || '').replace(',', ' ').split(/\s+/).filter(Boolean).map(x => x[0]).slice(0, 2).join('').toUpperCase()
+const now = new Date()
+const todayKey = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+const { data: whos, status: whosStatus } = await useAsyncData('home-whosout',
+  () => api(`/hris/whosout?month=${now.getMonth() + 1}&year=${now.getFullYear()}`).catch(() => ({ data: [] })),
+  { default: () => ({ data: [] }), server: false })
+const outCount = computed(() => ({ loa: outToday.value.filter(p => p.type === 'LOA').length, ca: outToday.value.filter(p => p.type === 'CA').length }))
+const outLoaded = computed(() => whosStatus.value === 'success' || whosStatus.value === 'error')
+const outToday = computed(() => {
+  const seen = new Set()
+  return (whos.value?.data || []).filter(p => {
+    const f = new Date(p.date_from); const t = new Date(p.date_to || p.date_from)
+    const from = Date.UTC(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate())
+    const to = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())
+    return from <= todayKey && todayKey <= to
+  }).map(p => ({ name: p.name, type: p.type === 'ca' ? 'CA' : 'LOA' }))
+    .filter(p => { const k = p.name + p.type; if (seen.has(k)) return false; seen.add(k); return true })
+})
 </script>
 
 <style scoped>
@@ -152,20 +191,44 @@ const quick = {
 .hc-sub { font-size: .8rem; color: rgba(255,255,255,.65); }
 .hc-go { margin-top: .6rem; display: inline-flex; align-items: center; gap: .2rem; font-size: .8rem; font-weight: 700; color: var(--ardent-coral); }
 
-.two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; }
+.two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
+/* Both columns end at the same line: the Who's out panel and the Recent activity cards fill their column. */
+.two > div { display: flex; flex-direction: column; min-height: 0; }
+.two > div > .wo, .two > div > .recent { flex: 1; }
+.recent > .rc { flex: 1; }
 @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
-.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
-.action {
-  display: flex; align-items: center; gap: .85rem; color: inherit; background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; box-shadow: var(--shadow);
-  transition: transform .15s, box-shadow .15s;
-}
-.action:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-.action div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.action b { font-size: .9rem; }
-.action small { font-size: .76rem; color: var(--muted); line-height: 1.4; }
-.add { color: var(--muted); flex-shrink: 0; transition: color .15s, transform .15s; }
-.action:hover .add { color: var(--ardent-red); transform: rotate(90deg); }
+/* Who's out today — a single panel */
+.wo { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.wo-head { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; background: linear-gradient(135deg, #fff, #fdf1f3); border-bottom: 1px solid var(--border); }
+.wo-date { width: 50px; height: 54px; flex-shrink: 0; border-radius: 12px; background: var(--ardent-navy); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.wo-day { font-size: 1.3rem; font-weight: 800; }
+.wo-mon { font-size: .62rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ardent-coral); margin-top: .2rem; }
+.wo-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.wo-sum b { font-size: .98rem; font-weight: 800; }
+.wo-sum small { font-size: .76rem; color: var(--muted); font-weight: 600; }
+.wo-counts { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 800; background: #fff; border: 1px solid var(--border); white-space: nowrap; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; }
+.pill.loa i { background: var(--ardent-coral); }
+.pill.ca i { background: #2e9d6a; }
+.wo-list { flex: 1; list-style: none; margin: 0; padding: .35rem 0; display: flex; flex-direction: column; justify-content: center; }
+.wo-row { display: flex; align-items: center; gap: .75rem; padding: .6rem 1.1rem; color: inherit; transition: background .15s; }
+.wo-row:hover { background: #fafafa; }
+.wo-av { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 800; border: 2px solid #fff; }
+.wo-av.loa { background: #fbe8eb; color: var(--ardent-red); }
+.wo-av.ca { background: #e3f4ec; color: #2e9d6a; }
+.wo-name { flex: 1; min-width: 0; font-size: .88rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wo-tag { flex-shrink: 0; font-size: .7rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; }
+.wo-tag.loa { background: #fbe8eb; color: var(--ardent-red); }
+.wo-tag.ca { background: #e3f4ec; color: #2e9d6a; }
+.wo-empty { flex: 1; display: flex; align-items: center; gap: .8rem; padding: 1.1rem; }
+.wo-empty-ic { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: #e3f4ec; color: #2e9d6a; }
+.wo-empty div { display: flex; flex-direction: column; gap: .15rem; }
+.wo-empty b { font-size: .9rem; }
+.wo-empty small { font-size: .78rem; color: var(--muted); }
+.wo-more { display: flex; align-items: center; gap: .55rem; padding: .7rem 1.1rem; border-top: 1px solid var(--border); font-size: .8rem; font-weight: 700; }
+.wo-more:hover { background: #fafafa; }
+@media (max-width: 480px) { .wo-head { flex-wrap: wrap; } .wo-counts { width: 100%; justify-content: flex-start; } }
 /* Recent activity — one card per filing, like the mobile app */
 .sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
 .view-all { display: inline-flex; align-items: center; gap: .15rem; font-size: .8rem; font-weight: 700; }
