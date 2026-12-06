@@ -10,7 +10,7 @@
       <template v-if="kind === 'leave-of-absence'">
         <div class="field">
           <label for="rf-type">Leave Type</label>
-          <AppSelect id="rf-type" v-model="f.leaveType" :options="LEAVE_TYPES" placeholder="Select…" full />
+          <AppSelect id="rf-type" v-model="f.leaveType" :options="leaveTypes" placeholder="Select…" full />
         </div>
         <div>
           <!-- Date and time picked separately (a calendar + a time box you can type any minute into, e.g. 8:01) — easier than
@@ -207,10 +207,23 @@ const reasonHint = computed(() => ({
 const api = useApi()
 const hours = ref(null)
 if (props.kind === 'leave-of-absence') api('/auth/leaves/hours').then(r => { hours.value = r }).catch(() => {})
+const CREDIT_KEY = { 'Vacation Leave': 'vl_paid', 'Sick Leave': 'sl_paid', 'Additional VL': 'additional_vl', 'Accumulated Leave': 'accumulated_leave' }
+// Only the leave types this employee can file: Approved Leave / Approved UT (no credits
+// needed), plus those with hours left ("hh:mm", null = not assigned). Until the hours load
+// (or if they can't), just the first two. Editing keeps the record's own type.
+const leaveTypes = computed(() => {
+  const list = LEAVE_TYPES.filter(t => {
+    if (!CREDIT_KEY[t]) return true
+    const v = String(hours.value?.[CREDIT_KEY[t]] ?? '')
+    return /[1-9]/.test(v) && !v.includes('-')
+  })
+  const own = raw?.leave_type
+  return own && !list.includes(own) ? [own, ...list] : list
+})
 const remaining = computed(() => {
   const h = hours.value
   if (!h) return ''
-  const key = { 'Vacation Leave': 'vl_paid', 'Sick Leave': 'sl_paid', 'Additional VL': 'additional_vl', 'Accumulated Leave': 'accumulated_leave' }[f.leaveType]
+  const key = CREDIT_KEY[f.leaveType]
   return key && h[key] != null && h[key] !== '' ? String(h[key]) : '—'
 })
 // LOA From/To: date and time edited separately, stored as "YYYY-MM-DDTHH:MM".
