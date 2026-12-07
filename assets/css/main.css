@@ -97,6 +97,17 @@ main .wrap > * { animation: page-in .2s ease both; }
 .input { min-width: 0; max-width: 100%; }
 select.input { appearance: auto; }
 textarea.input { resize: vertical; min-height: 90px; }
+/* Form errors: red border on the wrong field(s) + a message below (plugins/form-errors.client.js).
+   .field.bad = marked by the page itself, e.g. after the server rejects the value. */
+.input[aria-invalid="true"], .field.bad .input:not([readonly]), .field.bad .as .as-btn, .as:has([data-invalid]) .as-btn { border-color: var(--ardent-alert); background-color: #fff6f6; }
+.input[aria-invalid="true"]:focus, .field.bad .input:not([readonly]):focus, .field.bad .as .as-btn:focus, .as:has([data-invalid]) .as-btn:focus { box-shadow: 0 0 0 4px rgba(233, 4, 8, .12); }
+.field.bad > label:first-child, .field:has(> .field-err) > label:first-child:not(.check) { color: var(--ardent-alert); }
+.field-err { flex-basis: 100%; color: var(--ardent-alert); font-size: .75rem; font-weight: 600; }
+/* Fields with a character counter (Reason, Purpose): message on the left, counter on the right, one line. */
+.field:has(> .count) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.field:has(> .count) > :not(.count, .field-err) { grid-column: 1 / -1; }
+.field:has(> .count) > .field-err { grid-area: 3 / 1; }
+.field:has(> .count) > .count { grid-area: 3 / 2; margin-top: 0; }
 
 /* Badges */
 .badge { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 600; padding: .25rem .65rem; border-radius: 999px; }

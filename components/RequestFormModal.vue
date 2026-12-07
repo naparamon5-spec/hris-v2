@@ -8,24 +8,24 @@
 
       <!-- ===== Leave of Absence: leave type + date/time range ===== -->
       <template v-if="kind === 'leave-of-absence'">
-        <div class="field">
+        <div class="field" :class="{ bad: bad === 'type' }">
           <label for="rf-type">Leave Type</label>
-          <AppSelect id="rf-type" v-model="f.leaveType" :options="leaveTypes" placeholder="Select…" full />
+          <AppSelect id="rf-type" v-model="f.leaveType" :options="leaveTypes" placeholder="Select…" full required />
         </div>
         <div>
           <!-- Date and time picked separately (a calendar + a time box you can type any minute into, e.g. 8:01) — easier than
                the browser's combined date-time box. -->
-          <div class="field">
+          <div class="field" :class="{ bad: bad === 'dates' }">
             <label for="rf-from">From</label>
             <div class="dt">
-              <input id="rf-from" v-model="fromDay" class="input" type="date" required @click="openPicker">
+              <input id="rf-from" v-model="fromDay" data-error="From date is required." class="input" type="date" required @click="openPicker">
               <input v-model="fromTime" class="input" type="time" step="60" aria-label="From time" required>
             </div>
           </div>
-          <div class="field">
+          <div class="field" :class="{ bad: bad === 'dates' || bad === 'to' }">
             <label for="rf-to">To</label>
             <div class="dt">
-              <input id="rf-to" v-model="toDay" class="input" type="date" :min="fromDay || undefined" required @click="openPicker">
+              <input id="rf-to" v-model="toDay" data-error="To date is required." class="input" type="date" :min="fromDay || undefined" required @click="openPicker">
               <input v-model="toTime" class="input" type="time" step="60" aria-label="To time" required>
             </div>
           </div>
@@ -40,7 +40,7 @@
 
       <!-- ===== Call Approval: one date, one or more time rows ===== -->
       <template v-else-if="kind === 'call-approval'">
-        <div class="field"><label for="rf-date">Call Approval Date</label><input id="rf-date" v-model="f.date" class="input" type="date" required></div>
+        <div class="field" :class="{ bad: bad === 'dates' }"><label for="rf-date">Call Approval Date</label><input id="rf-date" v-model="f.date" class="input" type="date" required></div>
         <div v-for="(row, i) in f.rows" :key="i" class="ca-row">
           <div class="ca-head">
             <b>Detail {{ i + 1 }}</b>
@@ -48,8 +48,8 @@
           </div>
           <!-- Hrs. = read-only, like the mobile form (lunch 12:00–1:00 PM not counted). -->
           <div class="ca-times">
-            <div class="field"><label :for="`rf-tf-${i}`">Time From</label><input :id="`rf-tf-${i}`" v-model="row.from" class="input" type="time" required></div>
-            <div class="field"><label :for="`rf-tt-${i}`">Time To</label><input :id="`rf-tt-${i}`" v-model="row.to" class="input" type="time" required></div>
+            <div class="field" :class="{ bad: bad === 'dates' }"><label :for="`rf-tf-${i}`">Time From</label><input :id="`rf-tf-${i}`" v-model="row.from" class="input" type="time" required></div>
+            <div class="field" :class="{ bad: bad === 'dates' || bad === 'to' }"><label :for="`rf-tt-${i}`">Time To</label><input :id="`rf-tt-${i}`" v-model="row.to" class="input" type="time" required></div>
             <div class="field"><label :for="`rf-hr-${i}`">Hrs.</label><input :id="`rf-hr-${i}`" :value="callHrs(row)" class="input ro" readonly tabindex="-1"></div>
           </div>
           <div class="field"><label :for="`rf-cu-${i}`">Customer</label>
@@ -58,15 +58,15 @@
             <textarea :id="`rf-pu-${i}`" v-model="row.purpose" class="input" maxlength="200" placeholder="What is the call or visit for?" required />
             <small class="m count">{{ row.purpose.length }}/200</small></div>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm add-row" @click="f.rows.push(blankRow())"><AppIcon name="plus" :size="14" /> Add detail</button>
+        <button type="button" class="btn btn-ghost btn-sm add-row" @click="f.rows.push(blankRow(f.rows.at(-1)?.to))"><AppIcon name="plus" :size="14" /> Add detail</button>
       </template>
 
       <!-- ===== Manual Arrival/Departure & Overtime: date + times ===== -->
       <template v-else-if="kind === 'manual-arrival-departure' || kind === 'overtime'">
-        <div class="field"><label for="rf-date">Date</label><input id="rf-date" v-model="f.date" class="input" type="date" required></div>
+        <div class="field" :class="{ bad: bad === 'dates' }"><label for="rf-date">Date</label><input id="rf-date" v-model="f.date" class="input" type="date" required></div>
         <div class="ca-times">
-          <div class="field"><label for="rf-from">Time From</label><input id="rf-from" v-model="f.timeFrom" class="input" type="time" required></div>
-          <div class="field"><label for="rf-to">Time To</label><input id="rf-to" v-model="f.timeTo" class="input" type="time" required></div>
+          <div class="field" :class="{ bad: bad === 'dates' }"><label for="rf-from">Time From</label><input id="rf-from" v-model="f.timeFrom" class="input" type="time" required></div>
+          <div class="field" :class="{ bad: bad === 'dates' || bad === 'to' }"><label for="rf-to">Time To</label><input id="rf-to" v-model="f.timeTo" class="input" type="time" required></div>
           <!-- Read-only Hrs., like the mobile form (MAD: 1-hour break off spans of 5 hrs or more;
                Overtime: every hour counts). -->
           <div class="field"><label for="rf-hrs">Hrs.</label><input id="rf-hrs" :value="timeHrs" class="input ro" readonly tabindex="-1"></div>
@@ -76,9 +76,9 @@
 
       <!-- ===== Other Requests (Versatech): fields per request type ===== -->
       <template v-else-if="kind === 'other-requests'">
-        <div class="field">
+        <div class="field" :class="{ bad: bad === 'type' }">
           <label for="rf-otype">Request Type</label>
-          <AppSelect id="rf-otype" v-model="f.otherType" :options="otherOptions" placeholder="Select…" full />
+          <AppSelect id="rf-otype" v-model="f.otherType" :options="otherOptions" placeholder="Select…" full required />
         </div>
         <template v-if="f.otherType === 'ID'">
           <div class="field"><label for="o-ec">Emergency Contact Name</label><input id="o-ec" v-model="f.o.emergency_contact_name" class="input" required></div>
@@ -104,11 +104,11 @@
             <label v-for="p in ['PREMIUM', 'ELITE']" :key="p" class="check"><input v-model="f.o.plan" type="radio" :value="p" @change="f.o.benefit_upgrade = ''"> {{ p }}</label>
           </div>
           <div class="field"><label for="o-bu">Choose your benefit upgrade</label>
-            <AppSelect id="o-bu" v-model="f.o.benefit_upgrade" :options="f.o.plan === 'ELITE' ? BUP_ELITE : BUP_PREMIUM" placeholder="Select…" full /></div>
+            <AppSelect id="o-bu" v-model="f.o.benefit_upgrade" :options="f.o.plan === 'ELITE' ? BUP_ELITE : BUP_PREMIUM" placeholder="Select…" full required /></div>
         </template>
         <template v-if="f.otherType === 'EPP'">
           <div class="field radios">
-            <label v-for="t in ['Cash', 'Charge']" :key="t" class="check"><input v-model="f.o.epp_type" type="radio" :value="t"> {{ t }}</label>
+            <label v-for="t in ['Cash', 'Charge']" :key="t" class="check"><input v-model="f.o.epp_type" type="radio" name="epp-type" data-error="Please choose Cash or Charge." :value="t" required> {{ t }}</label>
           </div>
           <template v-if="f.o.epp_type === 'Cash'">
             <div v-for="(it, i) in f.o.items" :key="i" class="ca-row">
@@ -134,13 +134,13 @@
       </template>
 
       <!-- Reason: everything except Call Approval (per-row Purpose), BUP and EPP. -->
-      <div v-if="needsReason" class="field">
+      <div v-if="needsReason" class="field" :class="{ bad: bad === 'reason' }">
         <label for="rf-reason">Reason</label>
         <textarea id="rf-reason" v-model="f.reason" class="input" :maxlength="maxLen" :required="reasonRequired" :placeholder="reasonHint" />
         <small class="m count">{{ f.reason.length }}/{{ maxLen }}</small>
       </div>
 
-      <p v-if="err" class="err" role="alert">{{ err }}</p>
+      <p v-if="err" ref="errBox" class="err" role="alert">{{ err }}</p>
       <div class="foot">
         <button type="button" class="btn btn-ghost" @click="$emit('close')">Cancel</button>
         <button type="submit" class="btn btn-primary" :disabled="busy" :aria-busy="busy">{{ busy ? 'Saving…' : 'Submit' }}</button>
@@ -154,7 +154,7 @@
 import { peso, LEAVE_TYPES } from '~/utils/format'
 // Builds the hris_server create/edit body per request type (docs/BACKEND.md §7.4).
 // Submit = save + send for approval (no Save as draft button).
-const props = defineProps({ title: String, record: { type: Object, default: null }, kind: String, busy: Boolean })
+const props = defineProps({ title: String, record: { type: Object, default: null }, kind: String, busy: Boolean, error: { type: String, default: '' } })
 const emit = defineEmits(['close', 'save'])
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -166,8 +166,10 @@ const BUP_ELITE = [...BUP_PREMIUM,
 const otherOptions = Object.entries(OTHER_TYPES).map(([value, label]) => ({ value, label }))
 
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+// The time right now as HH:MM; the form is rebuilt each time it opens, so it's always current.
+const nowTime = (d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`)(new Date())
 const raw = props.record?.raw || null
-const blankRow = () => ({ from: '', to: '', customer: '', purpose: '' })
+const blankRow = (from = '', to = '') => ({ from, to, customer: '', purpose: '' })
 const f = reactive({
   // LOA
   leaveType: raw?.leave_type || '',
@@ -175,12 +177,15 @@ const f = reactive({
   dateFrom: raw?.date_from ? `${isoDay(raw.date_from)}T${isoClock(raw.date_from)}` : `${todayIso()}T08:00`,
   dateTo: raw?.date_to ? `${isoDay(raw.date_to)}T${isoClock(raw.date_to)}` : `${todayIso()}T18:00`,
   // CA / MAD / OT
-  date: raw ? isoDay(raw.date_from || (raw.rows && raw.rows[0]?.date_from)) : '',
+  date: raw ? isoDay(raw.date_from || (raw.rows && raw.rows[0]?.date_from)) : todayIso(),
   rows: raw?.rows?.length
     ? raw.rows.map(x => ({ from: isoClock(x.date_from), to: isoClock(x.date_to), customer: x.customer || '', purpose: x.purpose || '' }))
-    : [blankRow()],
-  timeFrom: raw?.time_from || '',
-  timeTo: raw?.time_to || '',
+    // New Call Approval: today, From and To at the current time (like the mobile app). An added detail starts where the last one ends
+    // (the server rejects overlapping details).
+    : [blankRow(nowTime, nowTime)],
+  // New MAD: today, From and To at the current time. New Overtime: today 07:00 PM → 12:00 AM (next day).
+  timeFrom: raw ? raw.time_from || '' : props.kind === 'overtime' ? '19:00' : nowTime,
+  timeTo: raw ? raw.time_to || '' : props.kind === 'overtime' ? '00:00' : nowTime,
   reason: raw?.reason || '',
   // Other Requests
   otherType: '',
@@ -287,11 +292,30 @@ const appliedHours = computed(() => {
 })
 
 const err = ref('')
+const errBox = ref(null)
+// The server's rejection (`error` prop) stays in the form, and its field(s) turn red.
+const bad = computed(() => {
+  const e = err.value
+  if (!e) return ''
+  if (/reason/i.test(e)) return 'reason'
+  if (/greater than|after From/i.test(e)) return 'to'
+  if (/leave type|request type|insufficient leave/i.test(e)) return 'type'
+  if (/duplicate|overlap|\bdates?\b|\bdays?\b|\btime\b|applied leave hours|must between/i.test(e)) return 'dates'
+  return ''
+})
+const showErr = async (msg) => {
+  err.value = msg
+  await nextTick()
+  errBox.value?.scrollIntoView({ block: 'nearest' })
+}
+watch(() => props.error, (e) => { if (e) showErr(e) })
+watch(f, () => { err.value = '' }, { deep: true }) // editing the form clears it
 const body = () => {
   const reason = f.reason.trim()
   switch (props.kind) {
     case 'leave-of-absence':
       if (!f.leaveType) throw new Error('Please choose a leave type.')
+      if (f.dateTo <= f.dateFrom) throw new Error('To must be after From.')
       return { leave_type: f.leaveType, date_from: f.dateFrom.replace('T', ' '), date_to: f.dateTo.replace('T', ' '), reason }
     case 'call-approval':
       return {
@@ -332,13 +356,13 @@ const submit = (sendNow) => {
   try {
     emit('save', { body: body(), sendNow })
   } catch (e) {
-    err.value = e.message
+    showErr(e.message)
   }
 }
 </script>
 
 <style scoped>
-.err { color: var(--ardent-red); font-size: .8rem; }
+.err { color: var(--ardent-alert); background: #fff1f1; border: 1px solid #f6c6c7; border-radius: 10px; padding: .6rem .8rem; font-size: .82rem; font-weight: 600; overflow-wrap: anywhere; }
 .count { display: block; text-align: right; font-size: .72rem; margin-top: .2rem; }
 .hint { display: block; margin: -.4rem 0 .9rem; font-size: .75rem; }
 .overlay { position: fixed; inset: 0; background: rgba(19,51,65,.45); display: grid; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; place-items: center; z-index: 50; padding: 1rem; }

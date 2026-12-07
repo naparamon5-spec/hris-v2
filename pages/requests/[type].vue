@@ -133,7 +133,7 @@
       </Transition>
     </Teleport>
 
-    <RequestFormModal v-if="formOpen" :title="(editing ? 'Edit ' : 'New ') + meta.title" :record="editing" :kind="type" :busy="busy" @close="closeForm" @save="save" />
+    <RequestFormModal v-if="formOpen" :title="(editing ? 'Edit ' : 'New ') + meta.title" :record="editing" :kind="type" :busy="busy" :error="formError" @close="closeForm" @save="save" />
     <Toast :msg="toast" />
   </div>
 </template>
@@ -363,6 +363,7 @@ const rows = computed(() => {
 const formOpen = ref(false)
 const editing = ref(null)
 const busy = ref(false)
+const formError = ref('') // why the save failed, shown inside the form
 // Edit opens the full record (GET /auth/requests/:type/:id) so every field is filled in.
 const openForm = async (r = null) => {
   if (!r) { editing.value = null; formOpen.value = true; return }
@@ -377,7 +378,7 @@ const openForm = async (r = null) => {
     busy.value = false
   }
 }
-const closeForm = () => { formOpen.value = false; editing.value = null }
+const closeForm = () => { formOpen.value = false; formError.value = ''; editing.value = null }
 const { confirm } = useConfirm()
 
 const ACTIONS = {
@@ -426,6 +427,7 @@ onBeforeUnmount(() => clearTimeout(freshTimer))
 // sendNow: create and send in one go (Save as draft leaves it Active).
 const save = async ({ body, sendNow }) => {
   busy.value = true
+  formError.value = ''
   let touched = editing.value?.id ?? null
   const editingWas = !!editing.value
   try {
@@ -448,7 +450,7 @@ const save = async ({ body, sendNow }) => {
     }
     closeForm()
   } catch (e) {
-    flash(apiError(e, 'Unable to save the request.'))
+    formError.value = apiError(e, 'Unable to save the request.')
   } finally {
     busy.value = false
     if (touched != null) showRow(touched, !editingWas)

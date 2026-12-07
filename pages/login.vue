@@ -12,9 +12,9 @@
         <NuxtLink to="/company-select" class="co-change">Change</NuxtLink>
       </div>
 
-      <div class="field"><label for="emp">Employee ID</label>
+      <div class="field" :class="{ bad: badLogin }"><label for="emp">Employee ID</label>
         <input id="emp" v-model="empId" class="input" placeholder="Enter Employee ID" autocomplete="username" required></div>
-      <div class="field"><label for="pw">Password</label>
+      <div class="field" :class="{ bad: badLogin }"><label for="pw">Password</label>
         <div class="pw">
           <input id="pw" v-model="password" class="input" :type="show ? 'text' : 'password'" placeholder="Enter password" autocomplete="current-password" required>
           <button type="button" class="eye" :aria-label="show ? 'Hide password' : 'Show password'" @click="show = !show">{{ show ? 'Hide' : 'Show' }}</button>
@@ -38,8 +38,8 @@
       <span class="eyebrow">Two-factor authentication</span>
       <h2>Verify it's you</h2>
       <p class="sub">Enter the 6-digit code from your authenticator app.</p>
-      <div class="field"><label for="otp">Enter 6-Digit Code</label>
-        <input id="otp" :value="otp" class="input otp" type="text" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="000000" title="6 digits" required :disabled="busy" @input="onOtp"></div>
+      <div class="field" :class="{ bad: err }"><label for="otp">Enter 6-Digit Code</label>
+        <input id="otp" :value="otp" class="input otp" type="text" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="000000" title="Enter all 6 digits of the code." data-error="Enter the 6-digit code." required :disabled="busy" @input="onOtp"></div>
       <p v-if="err" class="err" role="alert">{{ err }}</p>
       <button class="btn btn-primary full" type="submit" :disabled="busy || otp.length !== 6" :aria-busy="busy">{{ busy ? 'Verifying…' : 'Verify & continue' }}</button>
       <a href="#" class="alt" @click.prevent="step = 'login'; err = ''; otp = ''">‹ Back to sign in</a>
@@ -59,6 +59,9 @@ const show = ref(false)
 const step = ref('login')
 const busy = ref(false)
 const err = ref('')
+// Red boxes only when the ID/password is what's wrong (not e.g. no connection).
+const badLogin = computed(() => /invalid|password is|incorrect/i.test(err.value))
+watch([() => empId.value, () => password.value], () => { err.value = '' })
 const api = useApi()
 const session = useSession()
 

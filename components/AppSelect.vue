@@ -9,6 +9,8 @@
       <span class="as-val" :class="{ ph: !current }">{{ current ? current.label : placeholder }}</span>
       <svg class="as-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
     </button>
+    <!-- Invisible twin so the form's own required check covers the dropdown too. -->
+    <input v-if="required" ref="twin" class="as-twin" :value="current ? '1' : ''" required data-select tabindex="-1" aria-hidden="true" @focus="btn?.focus()">
 
     <Teleport to="body">
       <ul
@@ -40,7 +42,8 @@ const props = defineProps({
   id: { type: String, default: '' },
   ariaLabel: { type: String, default: '' },
   full: { type: Boolean, default: false },
-  disabled: { type: Boolean, default: false }
+  disabled: { type: Boolean, default: false },
+  required: { type: Boolean, default: false }
 })
 const emit = defineEmits(['update:modelValue', 'change'])
 
@@ -55,6 +58,8 @@ const open = ref(false)
 const active = ref(-1)
 const btn = ref(null)
 const list = ref(null)
+const twin = ref(null)
+watch(() => props.modelValue, () => twin.value?.dispatchEvent(new Event('recheck', { bubbles: true })), { flush: 'post' })
 const pos = ref({})
 
 // The list is teleported to <body> with fixed position, so modals/cards can't clip it.
@@ -131,6 +136,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .as { position: relative; display: inline-block; min-width: 140px; }
+.as-twin { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .as.full { display: block; width: 100%; }
 .as-btn {
   width: 100%; height: 42px; display: flex; align-items: center; justify-content: space-between; gap: .6rem;

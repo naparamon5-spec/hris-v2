@@ -58,7 +58,7 @@
           <label v-for="p in bulkRows" :key="p.id" class="pick"><input v-model="picked" type="checkbox" :value="p.id"> Period {{ p.period }} · {{ p.label }} <small class="m">{{ p.year }}</small></label>
         </div>
         <!-- Payslips contain salary details: confirm the password first (POST /auth/verify-password). -->
-        <div class="field" style="margin-top:.75rem">
+        <div class="field" :class="{ bad: /password/i.test(bulkErr) }" style="margin-top:.75rem">
           <label for="bulk-pw">Your password</label>
           <input id="bulk-pw" v-model="bulkPw" class="input" type="password" autocomplete="current-password" placeholder="Enter your password" style="width:100%">
           <small v-if="bulkErr" class="err" role="alert">{{ bulkErr }}</small>

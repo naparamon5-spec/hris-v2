@@ -141,7 +141,7 @@
           <p class="m small">On a phone with an authenticator app, you can also <a :href="tfa.url">open the setup link</a>.</p>
         </template>
         <p v-else class="m">Enter the 6-digit code from your authenticator app to turn 2FA off.</p>
-        <input id="tfa-code" v-model="tfa.code" class="input otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="6-digit code" style="width:100%" :disabled="tfa.busy" @input="onTfaCode">
+        <input id="tfa-code" v-model="tfa.code" class="input otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="6-digit code" :aria-invalid="!!tfa.err" style="width:100%" :disabled="tfa.busy" @input="onTfaCode">
         <p v-if="tfa.err" class="err">{{ tfa.err }}</p>
         <div class="foot">
           <button type="button" class="btn btn-ghost" @click="tfa.open = false">Cancel</button>
@@ -156,11 +156,11 @@
       <form class="card modal" @submit.prevent="saveEdit">
         <DialogClose @click="edit.open = false" />
         <h2>Edit personal info</h2>
-        <div v-for="fld in EDIT_FIELDS" :key="fld.key" class="field">
+        <div v-for="fld in EDIT_FIELDS" :key="fld.key" class="field" :class="{ bad: fld.key === 'email' && /email/i.test(edit.err) }">
           <label :for="'ed-' + fld.key">{{ fld.label }}</label>
           <input :id="'ed-' + fld.key" v-model="edit.f[fld.key]" class="input" :type="fld.type || 'text'" style="width:100%">
         </div>
-        <div v-if="edit.f.email !== edit.orig.email" class="field">
+        <div v-if="edit.f.email !== edit.orig.email" class="field" :class="{ bad: /password/i.test(edit.err) }">
           <label for="ed-pw">Current password (needed to change your email)</label>
           <input id="ed-pw" v-model="edit.password" class="input" type="password" autocomplete="current-password" style="width:100%" required>
         </div>
