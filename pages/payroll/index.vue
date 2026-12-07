@@ -60,7 +60,7 @@
         <!-- Payslips contain salary details: confirm the password first (POST /auth/verify-password). -->
         <div class="field" :class="{ bad: /password/i.test(bulkErr) }" style="margin-top:.75rem">
           <label for="bulk-pw">Your password</label>
-          <input id="bulk-pw" v-model="bulkPw" class="input" type="password" autocomplete="current-password" placeholder="Enter your password" style="width:100%">
+          <input id="bulk-pw" v-model="bulkPw" class="input" type="password" autocomplete="current-password" placeholder="Enter your password" style="width:100%" required>
           <small v-if="bulkErr" class="err" role="alert">{{ bulkErr }}</small>
         </div>
         <div class="foot">

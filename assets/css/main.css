@@ -86,6 +86,10 @@ main .wrap > * { animation: page-in .2s ease both; }
 /* Forms */
 .field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
 .field label { font-size: .78rem; font-weight: 600; color: var(--muted); }
+/* Red asterisk on every required field, added by itself wherever the input is `required`.
+   Radio groups have no label of their own, so it follows the last choice. */
+.field:has(:required) > label:not(.check, .sr-only)::after,
+.field.radios:has(:required) > .check:last-of-type::after { content: " *"; content: " *" / ""; color: var(--ardent-alert); font-weight: 700; }
 .input {
   font: 500 .92rem 'Montserrat', sans-serif; color: var(--text);
   padding: .75rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: #fbfbfc;
