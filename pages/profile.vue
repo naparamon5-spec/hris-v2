@@ -321,10 +321,9 @@ const flash = (m) => {
   toastTimer = setTimeout(() => (toast.value = ''), 2000)
 }
 onBeforeUnmount(() => clearTimeout(toastTimer))
-// Manager is not returned by /auth/profile yet (BACKEND.md §0 #4, G4).
 const employment = computed(() => [
-  ['Company', me.value.company], ['Employee ID', me.value.id], ['Position', me.value.role],
-  ['Department', me.value.department], ['Manager', me.value.manager || '—'], ['Date hired', me.value.hired],
+  ['Position', me.value.role],
+  ['Department', me.value.department], ['Date hired', me.value.hired],
   ...(me.value.yearsOfService != null ? [['Years of service', String(me.value.yearsOfService)]] : [])
 ])
 const pi = computed(() => bg.value?.personal_info || {})
