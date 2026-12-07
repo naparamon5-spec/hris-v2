@@ -22,11 +22,11 @@
       <button v-for="t in tabs" :key="t" :class="{ on: tab === t }" :disabled="disabledTabs.includes(t)" :title="disabledTabs.includes(t) ? 'Not available yet' : undefined" @click="tab = t">{{ t }}</button>
     </div>
 
-    <!-- Personal: personal details + government IDs -->
-    <div v-if="tab === 'Personal'" class="grid grid-2">
+    <!-- Personal: personal + contact details, government IDs -->
+    <div v-if="tab === 'Personal'" class="grid grid-2 two">
       <div class="card">
-        <h3 class="h">Personal</h3>
-        <div v-for="[k, v] in personal" :key="k" class="kv"><span class="m">{{ k }}</span><b>{{ v || '—' }}</b></div>
+        <h3 class="h">Personal <button class="link sm edit" @click="openEdit">Edit</button></h3>
+        <div v-for="[k, v] in [...personal, ...contact]" :key="k" class="kv"><span class="m">{{ k }}</span><b>{{ v || '—' }}</b></div>
       </div>
       <div class="card">
         <h3 class="h">Government IDs</h3>
@@ -38,23 +38,6 @@
       <div class="card">
         <h3 class="h">Employment</h3>
         <div v-for="[k, v] in employment" :key="k" class="kv"><span class="m">{{ k }}</span><b>{{ v || '—' }}</b></div>
-      </div>
-    </div>
-
-    <!-- Contact: own contact details (editable) + emergency contact -->
-    <div v-else-if="tab === 'Contact'" class="grid grid-2">
-      <div class="card">
-        <h3 class="h">Contact <button class="link sm edit" @click="openEdit">Edit</button></h3>
-        <div v-for="[k, v] in contact" :key="k" class="kv"><span class="m">{{ k }}</span><b>{{ v || '—' }}</b></div>
-      </div>
-      <div class="card">
-        <h3 class="h">Emergency contact</h3>
-        <template v-if="bg?.emergency_contact?.name">
-          <div class="kv"><span class="m">Name</span><b>{{ bg.emergency_contact.name }}</b></div>
-          <div class="kv"><span class="m">Relationship</span><b>{{ bg.emergency_contact.relationship || '—' }}</b></div>
-          <div class="kv"><span class="m">Phone</span><b>{{ bg.emergency_contact.phone || '—' }}</b></div>
-        </template>
-        <p v-else class="m">No emergency contact on record.</p>
       </div>
     </div>
 
@@ -183,7 +166,7 @@
 const api = useApi()
 const me = useMe()
 const session = useSession()
-const tabs = ['Personal', 'Employment', 'Contact', 'MDR', 'Certificates', 'Settings']
+const tabs = ['Personal', 'Employment', 'MDR', 'Certificates', 'Settings']
 // Shown greyed out and not clickable for now.
 const disabledTabs = ['Certificates']
 const tab = ref('Personal')
@@ -350,7 +333,7 @@ const contact = computed(() => [
   ['Telephone', pi.value.telephone], ['Address', pi.value.address || me.value.background.address]
 ])
 const personal = computed(() => [
-  ['Full name', pi.value.full_name], ['Nickname', pi.value.nickname], ['Gender', pi.value.gender],
+  ['Full name', pi.value.full_name], ['Nickname', pi.value.nickname],
   ['Civil status', pi.value.civil_status || me.value.background.civil_status],
   ['Birth date', fmtDate(pi.value.birth_date || me.value.background.date_of_birth)],
   ['Birthplace', pi.value.birthplace], ['Religion', pi.value.religion]
@@ -362,6 +345,8 @@ const govIds = computed(() => {
 </script>
 
 <style scoped>
+/* Personal: two cards side by side on wide screens. */
+@media (min-width: 1000px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .head { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
 .avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; display: grid; place-items: center; font-size: 1.8rem; font-weight: 800; position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
@@ -379,7 +364,9 @@ const govIds = computed(() => {
 .h { font-size: 1rem; margin-bottom: .75rem; }
 .kv { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--border); font-size: .88rem; }
 .kv:last-child { border-bottom: 0; }
-.kv b { text-align: right; word-break: break-all; }
+.two .kv { padding: .4rem 0; }
+.two .kv .m { flex: none; }
+.kv b { text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .cert { display: flex; align-items: center; gap: 1rem; }
 .ci { flex: 1; display: flex; flex-direction: column; gap: .3rem; }
 .track { height: 6px; background: #f0f0f2; border-radius: 99px; overflow: hidden; }
