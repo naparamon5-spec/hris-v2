@@ -180,6 +180,14 @@ const { page, size, total, pages, pageRows } = usePagination(rows, 6)
 .dd-month { min-width: 11rem; }
 .count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 .4rem; margin-left: .35rem; border-radius: 99px; background: #e7eef2; color: var(--ardent-navy); font-size: .68rem; letter-spacing: 0; }
 @media (max-width: 640px) { .dd { flex: 1 1 calc(50% - .4rem); } .dd-month { min-width: 0; } }
+/* Phones: Payslips / Timesheet tabs on top, then a full-width Download button on one line. */
+@media (max-width: 640px) {
+  .page-head .head-actions > * { flex: 1 1 100%; }
+  .page-head .head-actions > .btn { white-space: nowrap; }
+  .head-actions .ptabs { order: -1; }
+  .head-actions .ptabs :deep(a) { flex: 1; text-align: center; }
+  .foot .btn { flex: 1; padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
+}
 .row { display: flex; align-items: center; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--border); color: inherit; }
 .row:last-child { border-bottom: 0; }
 .row div { display: flex; flex-direction: column; flex: 1; }

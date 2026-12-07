@@ -6,6 +6,11 @@ const KEY = 'hris.company'
 
 export const companyLogo = (c) => (c ? c.logo || `/logos/${c.id}.png` : null)
 
+// Symbol-only logos (public/logos/icons/<id>.png). The other companies' logos are lettering
+// only, so they have no icon and use the full logo.
+const ICONS = ['ardent', 'diamond_concept', 'diamond_office', 'ez_touch', 'overland', 'versatech']
+export const companyIcon = (c) => (c && ICONS.includes(c.id) ? `/logos/icons/${c.id}.png` : companyLogo(c))
+
 export const useCompany = () => {
   const api = useApi()
   const companies = useState('companies', () => [])

@@ -41,7 +41,7 @@
         <HeaderSearch />
         <!-- Display only: the company comes from the sign-in (switch = sign out, pick another). -->
         <div class="company" :title="me.company"
-          ><AppIcon name="people" :size="15" /><span>{{ me.company }}</span
+          ><ArdentLogo icon class="co-logo" /><span class="co-name">{{ me.company }}</span
         ></div>
         <NuxtLink to="/notifications" class="bell" aria-label="Notifications"
           ><AppIcon name="bell" :size="20" /><i v-if="unread">{{
@@ -335,15 +335,20 @@ header {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.5rem 0.85rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.35rem;
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--ardent-red);
   font-size: 0.78rem;
   font-weight: 700;
-  max-width: 240px;
+  max-width: 300px;
 }
-.company span {
+/* Company logo beside the name (on phones, the logo alone): its icon, or the full logo if it has none. */
+.co-logo { flex: none; }
+.co-logo :deep(.chip) { height: 28px; padding: 4px; border-radius: 999px; background: #fff; border: 0; cursor: inherit; }
+.co-logo :deep(.chip img) { max-width: 60px; }
+.co-logo :deep(.mono) { width: auto; height: auto; border-radius: 0; background: none; color: var(--ardent-red); font-size: 0.78rem; }
+.company .co-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -538,12 +543,15 @@ main {
     gap: 0.5rem;
   }
   .company {
-    padding: 0;
-    width: 38px;
+    padding: 0 5px;
+    min-width: 38px;
     height: 38px;
     justify-content: center;
     flex-shrink: 0;
+    background: #fff;
+    border: 1px solid var(--border);
   }
+  .co-logo :deep(.chip) { height: 26px; padding: 0; background: none; }
   .bell {
     width: 38px;
     height: 38px;
@@ -556,7 +564,7 @@ main {
     flex-shrink: 0;
     padding: 0 0.25rem;
   }
-  .company span {
+  .company .co-name {
     display: none;
   }
   main {
