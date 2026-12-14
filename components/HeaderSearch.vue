@@ -76,8 +76,9 @@ const pages = computed(() => [
   { label: 'Payslips', to: '/payroll', icon: 'wallet', kw: 'payroll pay salary' },
   { label: 'Timesheet', to: '/timesheet', icon: 'table', kw: 'time in out dtr attendance' },
   { label: "Who's Out", to: '/whos-out', icon: 'calendar', kw: 'whos out absent calendar' },
-  { label: 'My Community', to: '/directory', icon: 'people', kw: 'community people employees colleagues profile' },
-  { label: 'Directory', to: '/phone-directory', icon: 'phone', kw: 'directory phone local number extension contacts' },
+  { label: 'My Community', to: '/my-community', icon: 'people', kw: 'community people employees colleagues profile' },
+  // Hidden with the Apps → Directory menu item until DB_HOST_DIR is set (BACKEND.md G13):
+  // { label: 'Directory', to: '/phone-directory', icon: 'phone', kw: 'directory phone local number extension contacts' },
   ...(canApprove.value ? [
     { label: 'Approvals', to: '/approvals', icon: 'check', kw: 'pending approve' },
     { label: 'Approved Records', to: '/approvals?tab=records', icon: 'check', kw: 'history decided' }
@@ -98,7 +99,7 @@ const actions = computed(() => [
 ])
 const people = computed(() => directory.value.map(d => ({
   label: d.name, sub: [d.role, d.department].filter(Boolean).join(' · '), icon: 'people',
-  to: `/directory?q=${encodeURIComponent(d.name)}`, kw: d.id
+  to: `/my-community?q=${encodeURIComponent(d.name)}`, kw: d.id
 })))
 const myRequests = computed(() => fileable.value.flatMap(k => (requests.value[k] || []).map(r => ({
   label: r.no, sub: `${requestTypes[k].title} · ${r.type} · ${r.status}`, icon: requestTypes[k].icon,

@@ -43,9 +43,9 @@
         <div class="company" :title="me.company"
           ><ArdentLogo icon class="co-logo" /><span class="co-name">{{ me.company }}</span
         ></div>
-        <NuxtLink to="/notifications" class="bell" aria-label="Notifications"
-          ><AppIcon name="bell" :size="20" /><i v-if="unread">{{
-            unread
+        <NuxtLink to="/notifications" class="bell" :aria-label="unread ? `Notifications, ${unread} unread` : 'Notifications'"
+          ><AppIcon name="bell" :size="20" /><i v-if="unread" aria-hidden="true">{{
+            unread > 99 ? '99+' : unread
           }}</i></NuxtLink
         >
         <div class="acct" @focusout="onBlur">
@@ -138,14 +138,15 @@ const navGroups = computed(() => [
     title: 'Team',
     items: [
       { to: '/whos-out', label: "Who's Out", icon: 'calendar' },
-      { to: '/directory', label: 'My Community', icon: 'people' }
+      { to: '/my-community', label: 'My Community', icon: 'people' }
     ]
   },
   canApprove.value && { title: 'Approver', items: [{ to: '/approvals', label: 'Approvals', icon: 'check' }] },
   // Apps: Ticket (another Ardent app, new tab) and the office phone Directory.
   { title: 'Apps', items: [
-    { to: 'https://ticket.ardentnetworks.com.ph/login', label: 'Ticket', icon: 'ticket', external: true },
-    { to: '/phone-directory', label: 'Directory', icon: 'phone' }
+    { to: 'https://ticket.ardentnetworks.com.ph/login', label: 'Ticket', icon: 'ticket', external: true }
+    // Hidden until the server can read the old HRIS "directory" MySQL DB (DB_HOST_DIR, BACKEND.md G13):
+    // { to: '/phone-directory', label: 'Directory', icon: 'phone' }
   ] }
 ].filter(Boolean))
 const nav = computed(() => navGroups.value.flatMap(g => g.items))
@@ -370,22 +371,27 @@ header {
 .bell:hover {
   box-shadow: var(--shadow);
 }
+/* Unread count: a small pill on the bell's top-right corner ("99+" when large). */
 .bell i {
   position: absolute;
-  top: -3px;
-  right: -3px;
+  top: -5px;
+  left: calc(100% - 15px);
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid #fff;
   background: var(--ardent-alert);
   color: #fff;
-  font:
-    700 0.62rem Montserrat,
-    sans-serif;
+  font: 700 0.66rem/16px Montserrat, sans-serif;
   font-style: normal;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 99px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #fff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(233, 4, 8, 0.3);
+  pointer-events: none;
 }
 .acct {
   position: relative;
