@@ -76,7 +76,8 @@ const pages = computed(() => [
   { label: 'Payslips', to: '/payroll', icon: 'wallet', kw: 'payroll pay salary' },
   { label: 'Timesheet', to: '/timesheet', icon: 'table', kw: 'time in out dtr attendance' },
   { label: "Who's Out", to: '/whos-out', icon: 'calendar', kw: 'whos out absent calendar' },
-  { label: 'My Community', to: '/directory', icon: 'people', kw: 'community directory people employees contacts' },
+  { label: 'My Community', to: '/directory', icon: 'people', kw: 'community people employees colleagues profile' },
+  { label: 'Directory', to: '/phone-directory', icon: 'phone', kw: 'directory phone local number extension contacts' },
   ...(canApprove.value ? [
     { label: 'Approvals', to: '/approvals', icon: 'check', kw: 'pending approve' },
     { label: 'Approved Records', to: '/approvals?tab=records', icon: 'check', kw: 'history decided' }

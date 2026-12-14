@@ -142,8 +142,11 @@ const navGroups = computed(() => [
     ]
   },
   canApprove.value && { title: 'Approver', items: [{ to: '/approvals', label: 'Approvals', icon: 'check' }] },
-  // Other Ardent apps (open in a new tab).
-  { title: 'Apps', items: [{ to: 'https://ticket.ardentnetworks.com.ph/login', label: 'Ticket', icon: 'ticket', external: true }] }
+  // Apps: Ticket (another Ardent app, new tab) and the office phone Directory.
+  { title: 'Apps', items: [
+    { to: 'https://ticket.ardentnetworks.com.ph/login', label: 'Ticket', icon: 'ticket', external: true },
+    { to: '/phone-directory', label: 'Directory', icon: 'phone' }
+  ] }
 ].filter(Boolean))
 const nav = computed(() => navGroups.value.flatMap(g => g.items))
 const footNav = [
