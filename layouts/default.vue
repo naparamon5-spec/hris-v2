@@ -138,7 +138,7 @@ const navGroups = computed(() => [
     title: 'Team',
     items: [
       { to: '/whos-out', label: "Who's Out", icon: 'calendar' },
-      { to: '/directory', label: 'Directory', icon: 'people' }
+      { to: '/directory', label: 'My Community', icon: 'people' }
     ]
   },
   canApprove.value && { title: 'Approver', items: [{ to: '/approvals', label: 'Approvals', icon: 'check' }] },

@@ -1,13 +1,15 @@
 <template>
   <div>
-    <div class="page-head"><div><h1>Directory</h1><p>{{ filtered.length }} team members</p></div></div>
+    <div class="page-head"><div><h1>My Community</h1><p>{{ filtered.length }} team members</p></div></div>
     <div class="toolbar">
       <input v-model="q" class="input" type="search" aria-label="Search people or roles" placeholder="Search people or roles">
       <FilterMenu v-model="extra" :fields="filterFields" />
     </div>
     <div ref="gridEl" class="grid people">
       <div v-for="e in pageRows" :key="e.id || e.name" class="card person">
-        <span class="av">{{ initialsOf(e.name) }}</span>
+        <!-- Uploaded profile photo (`photo` from /auth/directory, served by the old HRIS);
+             initials when there is none or it fails to load. -->
+        <span class="av"><img v-if="photoOf(e)" :src="photoOf(e)" alt="" loading="lazy" @error="broken[e.id || e.name] = true"><template v-else>{{ initialsOf(e.name) }}</template></span>
         <b>{{ e.name }}</b>
         <small class="m">{{ [e.role, e.department].filter(Boolean).join(' · ') }}</small>
         <!-- Email and local number are not returned by /auth/directory yet (BACKEND.md §0 #12, G13). -->
@@ -27,6 +29,8 @@ import { apiError } from '~/composables/useApi'
 const api = useApi()
 const { data: directory, pending, error, refresh } = await useAsyncData('directory',
   () => api('/auth/directory').then(r => r.data || []), { default: () => [], server: false })
+const broken = reactive({})
+const photoOf = (e) => (e.photo && !broken[e.id || e.name] ? e.photo : '')
 const initialsOf = (n) => String(n || '').replace(',', ' ').split(/\s+/).filter(Boolean).map(s => s[0]).slice(0, 2).join('').toUpperCase()
 const route = useRoute()
 const q = ref(String(route.query.q || ''))
@@ -78,7 +82,8 @@ watch(pageRows, () => nextTick(fit))
 <style scoped>
 .people { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .person { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .25rem; }
-.av { width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: .5rem; }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+.av { overflow: hidden; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: .5rem; }
 .person small { font-size: .8rem; }
 .contact { display: flex; flex-direction: column; gap: .15rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); word-break: break-all; }
 </style>
