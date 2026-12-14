@@ -242,3 +242,6 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; font-si
 .btn[aria-busy="true"]:disabled { opacity: .85; }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::before { animation-duration: 1.6s; } }
+
+/* Phone menu open (layouts/default.vue): the page behind the drawer doesn't scroll. */
+html.nav-locked, html.nav-locked body { overflow: hidden; }

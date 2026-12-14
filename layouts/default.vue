@@ -1,7 +1,13 @@
 <template>
   <div class="shell">
-    <aside :class="{ open }">
-      <HrisLogo light class="brand" />
+    <aside :class="{ open }" :aria-hidden="isPhone && !open ? 'true' : undefined" :inert="isPhone && !open ? true : undefined">
+      <div class="brand-row">
+        <HrisLogo light class="brand" />
+        <!-- Phones: close the drawer (it also closes on the dim backdrop, Esc, or a link). -->
+        <button type="button" class="close-nav" aria-label="Close menu" @click="open = false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
       <nav aria-label="Main">
         <template v-for="g in navGroups" :key="g.title">
           <span class="nav-label">{{ g.title }}</span>
@@ -37,7 +43,7 @@
     <div v-if="open" class="scrim" @click="open = false" />
     <div class="main">
       <header :class="{ hidden: hideHeader }">
-        <button class="menu" aria-label="Menu" @click="open = !open">☰</button>
+        <button class="menu" aria-label="Open menu" :aria-expanded="open" @click="open = !open">☰</button>
         <HeaderSearch />
         <!-- Display only: the company comes from the sign-in (switch = sign out, pick another). -->
         <div class="company" :title="me.company"
@@ -82,6 +88,27 @@
 
 <script setup>
 const open = ref(false)
+
+// Phone drawer: lock the page behind it, close on Esc / page change, and hide it from
+// keyboard + screen readers while it's off-screen.
+const isPhone = ref(false)
+let mq
+const onMq = () => { isPhone.value = mq.matches; if (!mq.matches) open.value = false }
+const onEsc = (e) => { if (e.key === 'Escape' && open.value) open.value = false }
+onMounted(() => {
+  mq = window.matchMedia('(max-width: 860px)')
+  onMq()
+  mq.addEventListener('change', onMq)
+  document.addEventListener('keydown', onEsc)
+})
+onBeforeUnmount(() => {
+  mq?.removeEventListener('change', onMq)
+  document.removeEventListener('keydown', onEsc)
+  document.documentElement.classList.remove('nav-locked')
+})
+watch(open, (v) => { if (import.meta.client) document.documentElement.classList.toggle('nav-locked', v) })
+const navRoute = useRoute()
+watch(() => navRoute.fullPath, () => { open.value = false })
 
 // Hide the top bar while scrolling down; show it again on any scroll up (or near the top).
 const hideHeader = ref(false)
@@ -200,8 +227,31 @@ aside::after {
   );
   pointer-events: none;
 }
+.brand-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
 .brand {
   padding: 0 0.6rem 1.6rem;
+  min-width: 0;
+}
+.close-nav {
+  display: none;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  place-items: center;
+  cursor: pointer;
+}
+.close-nav:hover,
+.close-nav:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
 }
 .nav-label {
   font-size: 0.65rem;
@@ -526,23 +576,42 @@ main {
   .flink { padding: 0.4rem 0.85rem; }
 }
 @media (max-width: 860px) {
+  /* Drawer: pinned to the top AND bottom of the screen so it always fills the height
+     (a fixed 100dvh could leave a gap under it on phones), narrower on small phones. */
   aside {
     position: fixed;
+    top: 0;
+    bottom: 0;
     left: 0;
-    z-index: 20;
+    height: auto;
+    width: min(86vw, 300px);
+    z-index: 60;
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
     transform: translateX(-100%);
-    transition: transform 0.22s ease;
+    visibility: hidden;
+    transition: transform 0.24s ease, visibility 0s linear 0.24s;
+    box-shadow: none;
   }
   aside.open {
     transform: none;
+    visibility: visible;
+    transition: transform 0.24s ease;
+    box-shadow: 12px 0 40px rgba(11, 34, 48, 0.35);
+  }
+  .close-nav {
+    display: grid;
+  }
+  .brand {
+    padding-bottom: 1.1rem;
   }
   .scrim {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(19, 51, 65, 0.4);
+    background: rgba(19, 51, 65, 0.45);
     backdrop-filter: blur(2px);
-    z-index: 15;
+    z-index: 55;
   }
   .menu {
     display: block;
