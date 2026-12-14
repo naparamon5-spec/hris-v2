@@ -32,6 +32,7 @@
                 <div><dt>E-mail</dt><dd><a v-if="p.email" :href="`mailto:${p.email}`">{{ p.email.toLowerCase() }}</a><template v-else>—</template></dd></div>
               </dl>
             </section>
+            <FeaturedImages class="pf-sec" :images="p.featured || []" />
           </template>
         </div>
       </div>

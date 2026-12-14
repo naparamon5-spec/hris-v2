@@ -18,6 +18,7 @@
         <p class="m">{{ [me.role, me.department, me.id].filter(Boolean).join(' · ') }}</p>
         <p class="bio">{{ bio || 'No bio yet.' }} <button class="link" @click="openBio">Edit Bio</button></p>
       </div>
+      <FeaturedImages class="featured" :images="featured" :loading="featuredPending" />
     </div>
 
     <div class="tabs">
@@ -176,6 +177,10 @@ const tab = ref('Personal')
 watch(tab, (t) => { if (disabledTabs.includes(t)) tab.value = 'Personal' })
 const { data: bgRes, refresh: refreshBg } = await useAsyncData('profile-bg', () => api('/auth/profile/background').catch(() => null), { server: false })
 const bg = computed(() => bgRes.value || null)
+// Featured Images (old HRIS): GET /auth/directory/:id → featured (BACKEND.md §12b).
+const { data: featuredRes, pending: featuredPending } = await useAsyncData('profile-featured',
+  () => (me.value.id ? api(`/auth/directory/${encodeURIComponent(me.value.id)}`).catch(() => null) : null), { server: false })
+const featured = computed(() => featuredRes.value?.data?.featured || [])
 const { data: mdr } = await useAsyncData('profile-mdr', () => api('/auth/profile/mdr').catch(() => null), { server: false })
 const { data: certRes } = await useAsyncData('profile-certs', () => api('/auth/profile/certificates').catch(() => null), { server: false })
 const certificates = computed(() => (certRes.value?.levels || []).flatMap(l => l.items.map(c => ({
@@ -353,6 +358,8 @@ const govIds = computed(() => {
 .head .photo { margin-top: -48px; position: relative; z-index: 1; }
 .head .avatar { border: 4px solid #fff; box-shadow: 0 6px 16px rgba(19, 51, 65, .15); }
 .head .who { flex: 1; min-width: 220px; padding-top: 1.85rem; }
+.head .featured { flex: 0 1 260px; padding-top: 1.85rem; }
+.head .featured :deep(.fi-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; display: grid; place-items: center; font-size: 1.8rem; font-weight: 800; position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .photo { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
