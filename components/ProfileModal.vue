@@ -7,7 +7,7 @@
       <div class="pf-overlay" @click.self="$emit('close')">
         <div class="pf-card" role="dialog" aria-modal="true" :aria-label="`Profile of ${title}`">
           <DialogClose @click="$emit('close')" />
-          <div class="pf-banner" aria-hidden="true" />
+          <SkylineBanner :height="104" />
           <div class="pf-top">
             <span class="pf-av"><img v-if="photo" :src="photo" alt="" @error="badPhoto = true"><template v-else>{{ initial }}</template></span>
             <h2>{{ title }}<span v-if="p.nickname" class="nick"> ({{ cap(p.nickname) }})</span></h2>
@@ -70,8 +70,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 <style scoped>
 .pf-overlay { position: fixed; inset: 0; z-index: 150; background: rgba(19,51,65,.45); display: grid; place-items: center; padding: 1rem; overflow-y: auto; overscroll-behavior: contain; }
 .pf-card { position: relative; width: 100%; max-width: 560px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-lg, 0 20px 50px rgba(19,51,65,.25)); padding-bottom: 1.25rem; }
-.pf-banner { height: 92px; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); }
-.pf-top { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -48px; padding: 0 1.5rem; }
+.pf-top { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -48px; padding: 0 1.5rem; }
 .pf-av { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; font-size: 2.2rem; font-weight: 800; box-shadow: 0 6px 18px rgba(19,51,65,.18); }
 .pf-av img { width: 100%; height: 100%; object-fit: cover; }
 .pf-top h2 { margin: .7rem 0 0; font-size: 1.2rem; }

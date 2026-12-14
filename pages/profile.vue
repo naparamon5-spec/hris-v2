@@ -1,6 +1,8 @@
 <template>
   <div>
     <div class="card head">
+      <!-- Skyline banner like the mobile profile; the photo overlaps its bottom edge. -->
+      <SkylineBanner :height="110" class="banner" />
       <div class="photo">
         <button type="button" class="avatar" aria-label="Change profile photo" @click="pickPhoto">
           <img v-if="photo" :src="photo" alt="">
@@ -346,7 +348,11 @@ const govIds = computed(() => {
 <style scoped>
 /* Personal: two cards side by side on wide screens. */
 @media (min-width: 1000px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.head { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.head { display: flex; gap: 1.5rem; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; padding: 0 1.5rem 1.25rem; overflow: hidden; }
+.head .banner { flex: 0 0 calc(100% + 3rem); margin: 0 -1.5rem -1.5rem; }
+.head .photo { margin-top: -48px; position: relative; z-index: 1; }
+.head .avatar { border: 4px solid #fff; box-shadow: 0 6px 16px rgba(19, 51, 65, .15); }
+.head .who { flex: 1; min-width: 220px; padding-top: 1.85rem; }
 .avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; display: grid; place-items: center; font-size: 1.8rem; font-weight: 800; position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .photo { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
