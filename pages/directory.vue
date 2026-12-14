@@ -14,8 +14,10 @@
         <small class="m">{{ [e.role, e.department].filter(Boolean).join(' · ') }}</small>
         <!-- Email and local number are not returned by /auth/directory yet (BACKEND.md §0 #12, G13). -->
         <div v-if="e.email || e.local" class="contact"><span v-if="e.email">✉ {{ e.email }}</span><span v-if="e.local">☎ Local {{ e.local }}</span></div>
+        <button v-if="e.id" type="button" class="visit" @click="visiting = e">Visit Profile</button>
       </div>
     </div>
+    <ProfileModal v-if="visiting" :person="visiting" @close="visiting = null" />
     <p v-if="pending" class="empty">Loading…</p>
     <p v-else-if="error" class="empty">{{ apiError(error, 'Unable to load the directory.') }} <a href="#" @click.prevent="refresh()">Try again</a></p>
     <p v-else-if="!filtered.length" class="empty">No matches</p>
@@ -29,6 +31,7 @@ import { apiError } from '~/composables/useApi'
 const api = useApi()
 const { data: directory, pending, error, refresh } = await useAsyncData('directory',
   () => api('/auth/directory').then(r => r.data || []), { default: () => [], server: false })
+const visiting = ref(null) // Visit Profile → ProfileModal
 const broken = reactive({})
 const photoOf = (e) => (e.photo && !broken[e.id || e.name] ? e.photo : '')
 const initialsOf = (n) => String(n || '').replace(',', ' ').split(/\s+/).filter(Boolean).map(s => s[0]).slice(0, 2).join('').toUpperCase()
@@ -85,5 +88,8 @@ watch(pageRows, () => nextTick(fit))
 .av img { width: 100%; height: 100%; object-fit: cover; }
 .av { overflow: hidden; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: .5rem; }
 .person small { font-size: .8rem; }
+.visit { margin-top: auto; align-self: stretch; padding-top: .7rem; border: 0; border-top: 1px solid var(--border); background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--text, #1f2d3d); cursor: pointer; }
+.visit:hover, .visit:focus-visible { color: var(--ardent-red); }
+.person .m { margin-bottom: .6rem; }
 .contact { display: flex; flex-direction: column; gap: .15rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); word-break: break-all; }
 </style>
