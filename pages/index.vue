@@ -99,18 +99,16 @@ const firstName = computed(() => {
 })
 
 // Recent activity — same as hris_mobile (dashboard_screen.dart _loadRecent): my own filings from
-// every request list, newest first, top 3. LOA sorts by date filed, CA/MAD/OT by request date;
-// Other Requests only for Versatech.
+// every request list, newest first, top 3. LOA sorts by date filed, CA/MAD/OT by request date.
 const RECENT = [
   { key: 'leave-of-absence', app: 'LOA', sortBy: 'dateFiled', detail: r => r.type || 'Leave of Absence' },
   { key: 'call-approval', app: 'CA', sortBy: 'date', detail: () => 'Call Approval' },
   { key: 'manual-arrival-departure', app: 'MAD', sortBy: 'date', detail: () => 'Manual Arrival/Departure' },
   { key: 'overtime', app: 'OT', sortBy: 'date', detail: r => (r.hours ? `${r.hours} hrs` : 'Overtime') },
-  { key: 'other-requests', app: 'REQ', sortBy: 'dateFiled', detail: r => r.reason || 'Other Request', versatech: true }
+  { key: 'other-requests', app: 'REQ', sortBy: 'dateFiled', detail: r => r.reason || 'Other Request' }
 ]
 const { data: lists } = await useAsyncData('home-recent', async () => {
-  const types = RECENT.filter(t => !t.versatech || hasOtherRequests(user.value))
-  const res = await Promise.all(types.map(t =>
+  const res = await Promise.all(RECENT.map(t =>
     api(`/auth/requests/${requestTypes[t.key].apiType}`).then(r => [t.key, (r.data || []).map(toRequestRow)]).catch(() => [t.key, []])))
   return Object.fromEntries(res)
 }, { default: () => ({}), server: false })

@@ -89,7 +89,7 @@
 <script setup>
 import { badge } from '~/utils/format'
 // Approver inbox (BACKEND.md §8): GET /auth/approvals?scope=pending for records, requests
-// (Versatech HR) and witness MADs; POST /auth/requests/:type/:id/approve|disapprove per item
+// (HR) and witness MADs; POST /auth/requests/:type/:id/approve|disapprove per item
 // (no bulk endpoint — §0 #9); OT hours via /auth/approvals/overtime/:id/approved-hours.
 const api = useApi()
 const { access, canApprove, approvesRequests, reloadAccess } = useApprovals()

@@ -6,13 +6,8 @@ export const requestTypes = {
   'call-approval': { title: 'Call Approval', desc: 'File and track call approval requests.', icon: 'phone', apiType: 'call-approval', app: 'CA' },
   'manual-arrival-departure': { title: 'Manual Arrival/Departure', desc: 'File and track manual time in/out requests.', icon: 'clock', apiType: 'manual-ad', app: 'MAD' },
   overtime: { title: 'Overtime', desc: 'File and track overtime requests.', icon: 'bolt', apiType: 'overtime', app: 'OT' },
-  // Versatech only — the server answers 403 for other companies.
-  'other-requests': { title: 'Other Requests', desc: 'COE, EPP, Company ID and other HR requests.', icon: 'doc', apiType: 'other', app: 'REQ', versatechOnly: true }
+  'other-requests': { title: 'Other Requests', desc: 'COE, EPP, Company ID and other HR requests.', icon: 'doc', apiType: 'other', app: 'REQ' }
 }
-
-// The server's tenant db key for Versatech (Other Requests).
-export const VERSATECH = 'versahrs'
-export const hasOtherRequests = (user) => user?.tenant === VERSATECH
 
 // hris_server :type -> site route key.
 export const siteRouteFor = (apiType) =>
@@ -21,7 +16,7 @@ export const siteRouteFor = (apiType) =>
 // Leave types the server accepts (LOA_TYPE_CODE in requests.controller.js).
 export const LEAVE_TYPES = ['Vacation Leave', 'Sick Leave', 'Approved Leave', 'Approved UT (AM/PM)', 'Additional VL', 'Accumulated Leave']
 
-// Other Requests codes (Versatech).
+// Other Requests codes.
 export const OTHER_TYPES = {
   ID: 'Company ID', COE: 'Certificate of Employment', EPP: 'Employee Purchase Program',
   COL: 'Company Loan', BUP: 'Benefits Upgrade', ITR: 'Income Tax Return'

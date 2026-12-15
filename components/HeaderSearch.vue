@@ -43,7 +43,7 @@ const src = useState('search-cache', () => null)
 const loadSources = async () => {
   if (src.value) return
   src.value = { directory: [], requests: {}, payslips: [], approvals: [] }
-  const keys = Object.keys(requestTypes).filter(k => !requestTypes[k].versatechOnly || hasOtherRequests(user.value))
+  const keys = Object.keys(requestTypes)
   const [dir, reqs, slips, appr] = await Promise.all([
     api('/auth/directory').then(r => r.data || []).catch(() => []),
     Promise.all(keys.map(k => api(`/auth/requests/${requestTypes[k].apiType}`).then(r => [k, (r.data || []).map(toRequestRow)]).catch(() => [k, []]))),
@@ -67,7 +67,7 @@ const root = ref(null)
 const input = ref(null)
 
 // ---- What can be found ----
-const fileable = computed(() => Object.keys(requestTypes).filter(k => !requestTypes[k].versatechOnly || hasOtherRequests(user.value)))
+const fileable = computed(() => Object.keys(requestTypes))
 const short = { 'leave-of-absence': 'loa leave vacation sick', 'call-approval': 'ca call client', 'manual-arrival-departure': 'mad manual arrival departure time in out', overtime: 'ot', 'other-requests': 'coe epp certificate' }
 const pages = computed(() => [
   { label: 'Home', to: '/', icon: 'home', kw: 'dashboard' },

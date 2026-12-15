@@ -18,10 +18,10 @@
 
 <script setup>
 // Pending counts: no summary endpoint (BACKEND.md §0 #8, G7) — one GET /auth/requests/:type per
-// type, counting "For Approval". Other Requests only for Versatech.
+// type, counting "For Approval".
 const api = useApi()
 const { user } = useSession()
-const keys = computed(() => Object.keys(requestTypes).filter(k => !requestTypes[k].versatechOnly || hasOtherRequests(user.value)))
+const keys = computed(() => Object.keys(requestTypes))
 const { data: counts } = await useAsyncData('request-counts', async () => {
   const res = await Promise.all(keys.value.map(k =>
     api(`/auth/requests/${requestTypes[k].apiType}`)
