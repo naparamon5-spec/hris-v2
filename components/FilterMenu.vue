@@ -1,11 +1,13 @@
 <template>
   <div ref="root" class="fm">
-    <button type="button" class="fm-btn" :class="{ on: count }" :aria-expanded="open" aria-haspopup="dialog" @click="open = !open">
+    <button type="button" class="fm-btn" :class="{ on: count }" :aria-label="count ? `Filters (${count} on)` : 'Filters'" :aria-expanded="open" aria-haspopup="dialog" @click="open = !open">
       <AppIcon name="filter" :size="16" />
-      Filters
+      <span class="fm-text">Filters</span>
       <span v-if="count" class="fm-count">{{ count }}</span>
     </button>
 
+    <!-- Phones: dims the page; a tap on it closes the sheet without pressing what is behind. -->
+    <div v-if="open" class="fm-back" @click="open = false" />
     <div v-if="open" class="fm-pop" role="dialog" aria-label="Filters" @keydown.esc="open = false">
       <div v-for="f in fields" :key="f.key" class="fm-field">
         <template v-if="f.type === 'date-range'">
@@ -78,6 +80,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc))
 .fm-btn:hover, .fm-btn.on { border-color: var(--ardent-red); color: var(--ardent-red); }
 .fm-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 .fm-count { min-width: 20px; height: 20px; padding: 0 .35rem; border-radius: 999px; background: var(--ardent-red); color: #fff; font-size: .7rem; display: grid; place-items: center; }
+.fm-back { display: none; }
 .fm-pop {
   position: absolute; right: 0; top: calc(100% + .5rem); z-index: 30; width: 340px;
   background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1rem;
@@ -90,5 +93,19 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc))
 .fm-range .input { flex: 1; min-width: 0; }
 .fm-range .m { font-size: .78rem; }
 .fm-foot { display: flex; justify-content: space-between; gap: .5rem; padding-top: .3rem; border-top: 1px solid var(--border); margin-top: .1rem; padding-top: .8rem; }
-@media (max-width: 640px) { .fm-pop { position: fixed; left: 1rem; right: 1rem; top: auto; width: auto; } }
+@media (max-width: 640px) {
+  /* A sheet at the bottom of the screen: it scrolls when there are many filters, and
+     Clear all / Apply always stay in view. */
+  .fm-pop { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; z-index: 60; max-height: 85vh; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px 20px 0 0; padding: 1.1rem 1rem 0; border-width: 0; }
+  .fm-back { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(19,51,65,.45); }
+  .fm-foot { position: sticky; bottom: 0; margin: .1rem -1rem 0; padding: .8rem 1rem calc(.9rem + env(safe-area-inset-bottom)); background: #fff; z-index: 1; }
+  .fm-foot .btn { flex: 1; padding: .7rem 1rem; font-size: .85rem; }
+  .fm-range { flex-wrap: wrap; }
+  .fm-range .m { display: none; }
+  .fm-range .input[type="date"] { flex: 1 1 150px; padding-left: .6rem; padding-right: .4rem; }
+  /* Icon only, as tall as the search box beside it; the number of filters sits on its corner. */
+  .fm-btn { position: relative; width: 46px; height: 46px; padding: 0; justify-content: center; border-radius: 12px; }
+  .fm-text { display: none; }
+  .fm-count { position: absolute; top: -7px; right: -7px; box-shadow: 0 0 0 2px #fff; }
+}
 </style>

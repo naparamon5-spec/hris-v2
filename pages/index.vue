@@ -247,4 +247,5 @@ a.rc:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
 @media (max-width: 480px) { .rc-body small { white-space: normal; overflow-wrap: anywhere; } }
 .sep, .faint { color: #9aa7b3; font-weight: 500; }
 @media (max-width: 600px) { .hero { padding: 1.4rem 1.2rem; } .hero-card { min-width: 0; width: 100%; } }
+@media (max-width: 480px) { .hero-actions { flex-wrap: nowrap; gap: .5rem; } .hero-actions .btn { flex: 1 1 auto; padding-left: .6rem; padding-right: .6rem; font-size: .82rem; white-space: nowrap; } }
 </style>

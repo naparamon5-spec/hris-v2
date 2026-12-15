@@ -6,7 +6,7 @@
         ref="input" v-model="q" type="search" role="combobox" autocomplete="off"
         aria-label="Search pages, people, requests and payslips" aria-autocomplete="list"
         :aria-expanded="isOpen" aria-controls="hs-results" :aria-activedescendant="active >= 0 ? `hs-opt-${active}` : undefined"
-        placeholder="Search pages, people, requests…"
+        :placeholder="narrow ? 'Search' : 'Search pages, people, requests…'"
         @focus="openPanel" @keydown="onKey"
       >
       <kbd v-if="!q">/</kbd>
@@ -32,6 +32,13 @@
 </template>
 
 <script setup>
+// Phones have no room for the long hint.
+const narrow = ref(false)
+let mq
+const onMq = () => { narrow.value = mq.matches }
+onMounted(() => { mq = window.matchMedia('(max-width: 640px)'); onMq(); mq.addEventListener('change', onMq) })
+onBeforeUnmount(() => mq?.removeEventListener('change', onMq))
+
 // Header quick finder. Searches what the site already loads (no search endpoint on the
 // server, BACKEND.md G16): pages & actions, Directory, my requests, payslips and — for
 // approvers — pending approvals. Fetched on first open, then cached for the session.
@@ -246,6 +253,7 @@ kbd { font: 600 .7rem Montserrat, sans-serif; color: var(--muted); background: #
 @media (max-width: 860px) {
   .search { padding: .3rem .6rem; gap: .45rem; }
   .search input { min-height: 30px; text-overflow: ellipsis; }
+  .search input:placeholder-shown::-webkit-search-cancel-button { display: none; }
   .search input { font-size: .85rem; }
   kbd, .foot { display: none; }
   .panel { position: fixed; top: 60px; left: .75rem; right: .75rem; width: auto; }

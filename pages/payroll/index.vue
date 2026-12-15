@@ -9,7 +9,7 @@
     </div>
 
     <div class="toolbar">
-      <input v-model="q" class="input" type="search" aria-label="Search payslips" placeholder="Search period no. or month (e.g. 22, Oct)">
+      <input v-model="q" class="input" type="search" aria-label="Search payslips" placeholder="Search period or month">
       <AppSelect v-model="year" :options="years" aria-label="Year" class="dd" />
       <AppSelect v-model="month" :options="monthOptions" aria-label="Month" class="dd dd-month" />
       <AppSelect v-model="half" :options="halves" aria-label="Cut-off" class="dd" />
@@ -34,7 +34,7 @@
       <div class="card modal">
         <DialogClose @click="bulk = false" />
         <h2>Download Payslips</h2>
-        <input v-model="bq" class="input" type="search" aria-label="Search payslips to download" placeholder="Search period no. or month (e.g. 12, Oct)" style="width:100%;margin-bottom:.6rem">
+        <input v-model="bq" class="input" type="search" aria-label="Search payslips to download" placeholder="Search period or month" style="width:100%;margin-bottom:.6rem">
         <!-- Quick filters: narrow the list by year, month and cutoff, then Select all. -->
         <div class="bfilters">
           <div class="bf-head">

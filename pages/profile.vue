@@ -403,6 +403,8 @@ a.set { text-decoration: none; }
 .mono { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 .small { font-size: .78rem; }
 .set .note { font-size: .74rem; line-height: 1.35; margin-top: .2rem; }
+/* Phones: in tall rows the icon and switch stay beside the title. */
+@media (max-width: 480px) { .set:has(.note) { align-items: flex-start; } .set { gap: .8rem; } .set div { min-width: 0; } }
 /* Phones: photo, name and bio centered in one column (same as the mobile app). */
 @media (max-width: 640px) {
   .head { flex-direction: column; align-items: center; gap: .75rem; padding: 0 1.1rem 1.1rem; text-align: center; }

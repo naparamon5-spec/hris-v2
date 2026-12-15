@@ -99,6 +99,9 @@ main .wrap > * { animation: page-in .2s ease both; }
 .input:focus { border-color: var(--ardent-red); background: #fff; box-shadow: var(--ring); }
 /* Inputs may shrink inside flex/grid rows (small phones, zoom). */
 .input { min-width: 0; max-width: 100%; }
+/* A hint that doesn't fit ends in "…" instead of being cut mid-letter. */
+.input::placeholder { text-overflow: ellipsis; }
+.input:placeholder-shown { text-overflow: ellipsis; }
 select.input { appearance: auto; }
 textarea.input { resize: vertical; min-height: 90px; }
 /* Form errors: red border on the wrong field(s) + a message below (plugins/form-errors.client.js).
@@ -171,14 +174,23 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; font-si
 @media (max-width: 640px) {
   .page-head { align-items: flex-start; margin-bottom: 1rem; }
   .page-head h1 { font-size: 1.4rem; }
-  .back ~ * { margin-left: 1.25rem; margin-right: 0; }
-  .page-head > .btn, .page-head > div:last-child:not(:first-child) { width: 100%; }
+  /* No indent on phones: the content lines up with Back and uses the full width. */
+  .back { margin-bottom: .8rem; min-height: 34px; }
+  .back ~ * { margin-left: 0; margin-right: 0; }
+  /* One button (Create, Mark all read): compact, on the title's line at the right. */
+  .page-head:has(> .btn) { flex-wrap: nowrap; gap: .75rem; }
+  .page-head:has(> .btn) > div { flex: 1; min-width: 0; }
+  .page-head > .btn { flex: none; padding: .55rem .95rem; font-size: .82rem; white-space: nowrap; }
+  .page-head > div:last-child:not(:first-child) { width: 100%; }
   .page-head > div:last-child:not(:first-child) { display: flex; gap: .5rem; }
   .page-head > div:last-child:not(:first-child) .btn { flex: 1; }
   .card { padding: 1.1rem; }
   .grid-2 { grid-template-columns: 1fr; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
   .toolbar .input { min-width: 0; width: 100%; flex-basis: 100%; }
+  /* Search and the Filters button share one row. */
+  .toolbar:has(> .fm) { flex-wrap: nowrap; gap: .5rem; }
+  .toolbar:has(> .fm) > .input { flex: 1 1 0; width: auto; }
   /* Filter chips scroll sideways instead of wrapping into many rows */
   .chips { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 2rem); margin: 0 -1rem; padding: 0 1rem 2px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -199,7 +211,7 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; font-si
   .table.stack, .table.stack tbody, .table.stack tr, .table.stack td { display: block; width: 100%; }
   .table.stack tr { padding: .85rem .25rem; border-bottom: 1px solid var(--border); }
   .table.stack tr:last-child { border-bottom: 0; }
-  .table.stack td { border: 0; padding: .2rem .5rem; white-space: normal; display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
+  .table.stack td { border: 0; padding: .2rem .5rem; white-space: normal; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; text-align: right; }
   .table.stack td::before { content: attr(data-label); color: var(--muted); font-size: .75rem; font-weight: 600; text-align: left; flex-shrink: 0; }
   .table.stack td:first-child { display: block; text-align: left; padding-bottom: .45rem; }
   .table.stack td:first-child::before { display: none; }
@@ -207,6 +219,8 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; font-si
   .table.stack td:not([data-label])::before { display: none; }
   .table.stack td:not([data-label]):empty { display: none; }
 }
+
+@media (max-width: 360px) { .page-head:has(> .btn) h1 { font-size: 1.15rem; } }
 
 /* ---------- Floating bulk-action bar (Approvals, request lists) ---------- */
 /* Only on narrow screens, where the full-width bar would cover the pager. */

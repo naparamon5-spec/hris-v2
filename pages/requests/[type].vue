@@ -7,7 +7,7 @@
     </div>
 
     <div class="toolbar">
-      <input v-model="q" class="input" type="search" aria-label="Search requests" placeholder="Search by No., Type, Reason, Approver…">
+      <input v-model="q" class="input" type="search" aria-label="Search requests" placeholder="Search no., type, reason…">
       <FilterMenu v-model="extra" :fields="filterFields" />
     </div>
 
@@ -42,7 +42,7 @@
             </td>
             <template v-if="hcols">
               <td v-for="c in hcols" :key="c.key" :data-label="c.label" :class="{ num: c.num, no: c.key === 'no', appr: c.key === 'approver' || c.key === 'witness' }" :title="cellOf(r, c.key)">
-                <b v-if="c.key === 'no'">{{ r.no }}</b><template v-else>{{ cellOf(r, c.key) }}</template>
+                <b v-if="c.key === 'no'">{{ r.no }}</b><template v-else>{{ cellOf(r, c.key) || '—' }}</template>
               </td>
             </template>
             <template v-else>
@@ -571,11 +571,16 @@ tr.fresh td { animation: fresh 2.2s ease-out; }
 .why span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .why small { display: block; font-size: .74rem; }
 @media (max-width: 640px) { .why { max-width: none; } .why span { white-space: normal; } }
-/* Phone cards: request no. is the card title; the checkbox sits in the top-right corner. */
+/* Phone cards: the request no. is the card title, with the checkbox before it and the
+   ⋮ menu at the end of the same line. */
 @media (max-width: 640px) {
   tbody tr { position: relative; }
-  tbody td.pick { position: absolute; top: .9rem; right: .5rem; width: auto; padding: 0; }
-  tbody td.no { display: block; text-align: left; padding: 0 2.25rem .45rem .5rem; }
+  .table.stack td.pick { position: absolute; top: .3rem; left: 0; z-index: 1; width: auto; padding: .6rem .75rem; line-height: 1; }
+  .table.stack td.pick input { width: 18px; height: 18px; }
+  .table.stack td.no { display: block; text-align: left; padding: 0 2.75rem .45rem .5rem; }
+  .table.stack tr:has(.pick input) td.no { padding-left: 2.35rem; }
+  .table.stack td.acts { position: absolute; top: .3rem; right: 0; width: auto; padding: 0; }
+  .table.stack .kebab { width: 40px; height: 40px; }
   tbody td.no::before { display: none; }
   tbody td.no b { font-size: .95rem; }
 }

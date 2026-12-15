@@ -2,7 +2,7 @@
   <!-- Several root nodes on purpose: they sit straight in the page's flex column, so the
        Pager stays pinned to the bottom like on every other list. -->
   <div class="toolbar">
-    <input v-model="q" class="input" type="search" :aria-label="`Search ${title}`" placeholder="Search by No., Employee, Type, Reason…">
+    <input v-model="q" class="input" type="search" :aria-label="`Search ${title}`" placeholder="Search no., employee, type…">
     <FilterMenu v-model="extra" :fields="filterFields" />
   </div>
 

@@ -16,7 +16,7 @@
 
     <template v-else>
     <div class="toolbar">
-      <input v-model="q" class="input" type="search" aria-label="Search approvals" placeholder="Search by name, ID, type, date…">
+      <input v-model="q" class="input" type="search" aria-label="Search approvals" placeholder="Search name, ID, type…">
       <FilterMenu v-model="extra" :fields="filterFields" />
     </div>
 
@@ -271,6 +271,10 @@ const { page, size, total, pages, pageRows } = usePagination(rows, 6)
 .av { width: 40px; height: 40px; border-radius: 50%; background: var(--ardent-navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .78rem; flex-shrink: 0; }
 @media (max-width: 700px) { .task { flex-wrap: wrap; } .btns { width: 100%; } }
 @media (max-width: 480px) {
+  /* All three tabs fit: the long names take two lines instead of running off the side. */
+  .page-head .tabs { width: 100%; border-radius: 18px; }
+  .page-head .tabs button { flex: 1 1 0; min-width: 0; padding: .45rem .35rem; border-radius: 14px; white-space: normal; line-height: 1.25; font-size: .8rem; }
+  .page-head .tabs .count { margin-left: .3rem; }
   .task { align-items: flex-start; gap: .65rem; padding: .85rem .9rem; }
   .task > input[type="checkbox"] { margin: .5rem 0 0; }
   .task .av { width: 34px; height: 34px; font-size: .7rem; }
@@ -279,6 +283,7 @@ const { page, size, total, pages, pageRows } = usePagination(rows, 6)
   .select-row { padding-left: .9rem; padding-right: 0; }
   .select-row .all { gap: .65rem; }
 }
+@media (max-width: 360px) { .page-head .tabs .count { display: block; width: fit-content; margin: .1rem auto 0; } }
 .ot { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; font-size: .8rem; }
 .ot .input { width: 64px; padding: .35rem .5rem; }
 </style>

@@ -30,7 +30,7 @@
           </div>
         </div>
         <!-- Search: names or LOA / CA within the selected day only. -->
-        <input v-model="q" class="input day-search" type="search" aria-label="Search who's out on the selected day" placeholder="Search name, LOA or CA on this day">
+        <input v-model="q" class="input day-search" type="search" aria-label="Search who's out on the selected day" placeholder="Search name, LOA or CA">
         <p v-if="loading" class="empty">Loading…</p>
         <p v-else-if="loadError" class="empty">{{ loadError }}</p>
         <div v-else-if="people.length">

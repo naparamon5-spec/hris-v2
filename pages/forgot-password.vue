@@ -6,7 +6,7 @@
       <div class="field"><label>Company</label>
         <p class="co">{{ company?.name || 'No company selected' }} · <NuxtLink to="/company-select">Change</NuxtLink></p></div>
       <div class="field" :class="{ bad: err && !/reach|unable/i.test(err) }"><label for="e">Employee ID or email</label>
-        <input id="e" v-model="identifier" class="input" placeholder="AN-0142 or name@ardentnetworks.com.ph" autocomplete="username" required></div>
+        <input id="e" v-model="identifier" class="input" placeholder="AN-0142 or your work email" autocomplete="username" required></div>
       <p v-if="err" class="err" role="alert">{{ err }}</p>
       <button class="btn btn-primary full" type="submit" :disabled="busy || !company" :aria-busy="busy">{{ busy ? 'Sending…' : 'Send reset link' }}</button>
       <NuxtLink to="/login" class="alt">‹ Back to sign in</NuxtLink>
