@@ -226,7 +226,7 @@ const outToday = computed(() => {
 .wo-empty small { font-size: .78rem; color: var(--muted); }
 .wo-more { display: flex; align-items: center; gap: .55rem; padding: .7rem 1.1rem; border-top: 1px solid var(--border); font-size: .8rem; font-weight: 700; }
 .wo-more:hover { background: #fafafa; }
-@media (max-width: 480px) { .wo-head { flex-wrap: wrap; } .wo-counts { width: 100%; justify-content: flex-start; } .wo-name { white-space: normal; } .rc-body small { white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 480px) { .wo-head { flex-wrap: wrap; } .wo-counts { width: 100%; justify-content: flex-start; } .wo-name { white-space: normal; } }
 /* Recent activity — one card per filing, like the mobile app */
 .sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
 .view-all { display: inline-flex; align-items: center; gap: .15rem; font-size: .8rem; font-weight: 700; }
@@ -244,6 +244,7 @@ a.rc:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
 .rc-top b { font-size: .92rem; font-weight: 800; }
 .rc-top .badge { flex-shrink: 0; }
 .rc-body small { font-size: .78rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .rc-body small { white-space: normal; overflow-wrap: anywhere; } }
 .sep, .faint { color: #9aa7b3; font-weight: 500; }
 @media (max-width: 600px) { .hero { padding: 1.4rem 1.2rem; } .hero-card { min-width: 0; width: 100%; } }
 </style>
