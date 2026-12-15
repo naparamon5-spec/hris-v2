@@ -82,10 +82,13 @@
         </div>
         <template v-if="f.otherType === 'ID'">
           <div class="field"><label for="o-ec">Emergency Contact Name</label><input id="o-ec" v-model="f.o.emergency_contact_name" class="input" required></div>
-          <div class="field"><label for="o-rel">Relationship with Employee</label><input id="o-rel" v-model="f.o.relationship" class="input" required></div>
+          <div class="field"><label for="o-em">Email</label><input id="o-em" v-model="f.o.email" class="input" type="email"></div>
           <div class="two">
-            <div class="field"><label for="o-cn">Contact Number</label><input id="o-cn" v-model="f.o.contact_number" class="input" type="tel" required></div>
-            <div class="field"><label for="o-em">Email</label><input id="o-em" v-model="f.o.email" class="input" type="email"></div>
+            <div class="field"><label for="o-cn">Contact Number</label>
+              <!-- +63 is fixed; only the 10 digits after it are typed (or pasted in any format). -->
+              <div class="ph"><span aria-hidden="true">+63</span><input id="o-cn" :value="f.o.contact_number" class="input" type="tel" inputmode="numeric" autocomplete="off" pattern="9[0-9]{2}-[0-9]{3}-[0-9]{4}" title="Enter 10 digits starting with 9, e.g. 917-123-4567." required aria-describedby="o-cn-fmt" @input="onContact"></div>
+              <small id="o-cn-fmt" class="m fmt" :class="{ wrong: phMobileWrong(f.o.contact_number) }">{{ phMobileWrong(f.o.contact_number) ? 'The number must start with 9' : 'Format: +63 917-123-4567' }}</small></div>
+            <div class="field"><label for="o-rel">Relationship with Employee</label><input id="o-rel" v-model="f.o.relationship" class="input" required></div>
           </div>
           <div class="field"><label for="o-ad">Address</label><textarea id="o-ad" v-model="f.o.address" class="input" required /></div>
         </template>
@@ -96,7 +99,7 @@
           <div class="field radios">
             <label v-for="t in ['5', '10']" :key="t" class="check"><input v-model="f.o.terms" type="radio" :value="t"> {{ t }} Months</label>
           </div>
-          <div class="field"><label for="o-la">Loan Amount</label><input id="o-la" v-model="f.o.loan_amount" class="input" type="number" min="1" step="0.01" required></div>
+          <div class="field"><label for="o-la">Loan Amount</label><input id="o-la" :value="f.o.loan_amount" class="input" inputmode="decimal" autocomplete="off" placeholder="0.00" pattern="(?=.*[1-9])[0-9,]*[.]?[0-9]{0,2}" title="Enter a loan amount greater than 0, numbers only." required @input="onLoan" @blur="f.o.loan_amount = moneyFixed(f.o.loan_amount)"></div>
         </template>
         <template v-if="f.otherType === 'BUP'">
           <div class="field"><label for="o-mo">Choose Month</label><AppSelect id="o-mo" v-model="f.o.month" :options="MONTHS" full /></div>
@@ -333,9 +336,9 @@ const body = () => {
       if (!t) throw new Error('Please choose a request type.')
       const o = f.o
       const b = { request_type: t.toLowerCase(), reason }
-      if (t === 'ID') Object.assign(b, { emergency_contact_name: o.emergency_contact_name, relationship: o.relationship, contact_number: o.contact_number, email: o.email, address: o.address })
+      if (t === 'ID') Object.assign(b, { emergency_contact_name: o.emergency_contact_name, relationship: o.relationship, contact_number: `+63${phMobileDigits(o.contact_number)}`, email: o.email, address: o.address })
       if (t === 'COE') b.compensation = o.compensation
-      if (t === 'COL') Object.assign(b, { terms: o.terms, loan_amount: o.loan_amount })
+      if (t === 'COL') Object.assign(b, { terms: o.terms, loan_amount: moneyPlain(o.loan_amount) })
       if (t === 'BUP') {
         if (!o.benefit_upgrade) throw new Error('Please choose your benefit upgrade.')
         Object.assign(b, { month: o.month, plan: o.plan, benefit_upgrade: o.benefit_upgrade })
@@ -350,6 +353,31 @@ const body = () => {
     }
   }
   return {}
+}
+const onContact = (e) => {
+  const el = e.target
+  const text = phMobileDashed(el.value)
+  // Only touch the box when the text changes, and keep the cursor after the same digit.
+  if (el.value !== text) {
+    const at = phMobileDashed(el.value.slice(0, el.selectionStart ?? el.value.length)).length
+    el.value = text
+    el.setSelectionRange(at, at)
+  }
+  f.o.contact_number = text
+}
+// Loan Amount: commas while typing, ".00" when leaving the field (utils/moneyInput.js).
+const onLoan = (e) => {
+  const el = e.target
+  const text = moneyTyped(el.value, f.o.loan_amount)
+  if (el.value !== text) {
+    // Keep the cursor after the same digit, counted from the right.
+    let after = moneyPlain(el.value.slice(el.selectionStart ?? el.value.length)).length
+    let at = text.length
+    for (; after > 0 && at > 0; at--) if (text[at - 1] !== ',') after--
+    el.value = text
+    el.setSelectionRange(at, at)
+  }
+  f.o.loan_amount = text
 }
 const submit = (sendNow) => {
   err.value = ''
@@ -369,6 +397,12 @@ const submit = (sendNow) => {
 .modal { position: relative; width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; padding: 1.5rem; }
 .modal h2 { padding-right: 2.25rem; font-size: 1.2rem; margin-bottom: 1.25rem; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
+.ph { position: relative; display: flex; }
+.fmt { font-size: .75rem; }
+.fmt.wrong { color: var(--ardent-alert); font-weight: 600; }
+.field:has(> .field-err) > .fmt { display: none; } /* the form's own message says it */
+.ph span { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: .92rem; font-weight: 700; color: var(--muted); pointer-events: none; }
+.ph .input { flex: 1; width: 100%; padding-left: 3.3rem; }
 .ca-times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.5rem; gap: .75rem; }
 .dt { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .4rem; }
 .ro { background: #f4f5f7; color: var(--text); font-weight: 700; cursor: default; }
