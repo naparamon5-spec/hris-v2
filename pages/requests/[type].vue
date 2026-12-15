@@ -16,7 +16,7 @@
         <colgroup>
           <col class="c-pick">
           <!-- LOA / CA / MAD / OT: the HRIS column set for that type (hcols); widths set per column. -->
-          <template v-if="hcols"><col v-for="c in hcols" :key="c.key" :style="{ width: c.w }"><col style="width: 9%"></template>
+          <template v-if="hcols"><col v-for="c in hcols" :key="c.key" :style="{ width: c.w }"><col style="width: 116px"></template>
           <template v-else><col class="c-no"><col v-if="showType" class="c-type"><col class="c-date"><col class="c-hrs"><col class="c-why"><col class="c-appr"><col class="c-stat"></template>
           <col class="c-act">
         </colgroup>
@@ -590,7 +590,7 @@ tr.fresh td { animation: fresh 2.2s ease-out; }
 @media (min-width: 641px) {
   .table { table-layout: fixed; font-size: .84rem; }
   .table th, .table td { padding-left: .55rem; padding-right: .55rem; }
-  .table th { padding-top: .6rem; padding-bottom: .6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .table th { padding-top: .6rem; padding-bottom: .6rem; white-space: normal; line-height: 1.3; letter-spacing: .04em; }
   .table td { padding-top: .45rem; padding-bottom: .45rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
   .table td > b, .table td small, .table td > span { display: block; overflow: hidden; text-overflow: ellipsis; }
   /* Sub-labels (Filed date, from–to time, customer) are shown in full: they wrap, never "…". */
@@ -602,11 +602,13 @@ tr.fresh td { animation: fresh 2.2s ease-out; }
   .table td br { display: none; }
   .table .badge { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
   col.c-pick { width: 34px; } col.c-no { width: 12%; } col.c-type { width: 12%; } col.c-date { width: 12%; }
-  col.c-hrs { width: 7%; } col.c-appr { width: 17%; } col.c-stat { width: 11%; } col.c-act { width: 52px; }
+  col.c-hrs { width: 7%; } col.c-appr { width: 17%; } col.c-stat { width: 116px; } col.c-act { width: 52px; }
   .why { max-width: none; }
   .acts { overflow: visible; }
 }
 .no-x { overflow-x: hidden; }
+/* Tablets: keep the columns readable and let the table scroll sideways. */
+@media (min-width: 641px) and (max-width: 1100px) { .no-x { overflow-x: auto; } .table { min-width: 960px; } }
 /* ⋮ actions button + its menu (teleported to <body> so the card never clips it) */
 .kebab { width: 32px; height: 32px; display: inline-grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
 .kebab:hover, .kebab.on { background: var(--brand-soft); color: var(--ardent-red); }
