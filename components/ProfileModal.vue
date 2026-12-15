@@ -7,6 +7,8 @@
       <div class="pf-overlay" @click.self="$emit('close')">
         <div class="pf-card" role="dialog" aria-modal="true" :aria-label="`Profile of ${title}`">
           <DialogClose @click="$emit('close')" />
+          <!-- Only this part scrolls, so the X always stays in reach on small screens. -->
+          <div class="pf-scroll" tabindex="-1">
           <SkylineBanner :height="104" />
           <div class="pf-top">
             <span class="pf-av"><img v-if="photo" :src="photo" alt="" @error="badPhoto = true"><template v-else>{{ initial }}</template></span>
@@ -29,11 +31,12 @@
                 <div><dt>Full Name</dt><dd>{{ cap(p.full_name || p.name) || '—' }}</dd></div>
                 <div><dt>Mobile</dt><dd><a v-if="p.mobile" :href="`tel:${p.mobile}`">{{ p.mobile }}</a><template v-else>—</template></dd></div>
                 <div><dt>Telephone</dt><dd><a v-if="p.telephone" :href="`tel:${p.telephone}`">{{ p.telephone }}</a><template v-else>—</template></dd></div>
-                <div><dt>E-mail</dt><dd><a v-if="p.email" :href="`mailto:${p.email}`">{{ p.email.toLowerCase() }}</a><template v-else>—</template></dd></div>
+                <div><dt>E-mail</dt><dd><a v-if="p.email" :href="`mailto:${p.email}`"><EmailText :value="p.email.toLowerCase()" /></a><template v-else>—</template></dd></div>
               </dl>
             </section>
             <FeaturedImages class="pf-sec" :images="p.featured || []" />
           </template>
+          </div>
         </div>
       </div>
     </Transition>
@@ -69,8 +72,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 </script>
 
 <style scoped>
-.pf-overlay { position: fixed; inset: 0; z-index: 150; background: rgba(19,51,65,.45); display: grid; place-items: center; padding: 1rem; overflow-y: auto; overscroll-behavior: contain; }
-.pf-card { position: relative; width: 100%; max-width: 560px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-lg, 0 20px 50px rgba(19,51,65,.25)); padding-bottom: 1.25rem; }
+.pf-overlay { position: fixed; inset: 0; z-index: 150; background: rgba(19,51,65,.45); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 1rem; overflow-y: auto; overscroll-behavior: contain; }
+.pf-card { position: relative; width: 100%; max-width: 560px; display: flex; flex-direction: column; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-lg, 0 20px 50px rgba(19,51,65,.25)); }
+.pf-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 1.25rem; outline: none; }
+.pf-card > :deep(.dialog-x) { background: rgba(255,255,255,.85); }
 .pf-top { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -48px; padding: 0 1.5rem; }
 .pf-av { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, var(--ardent-red), var(--ardent-coral)); color: #fff; font-size: 2.2rem; font-weight: 800; box-shadow: 0 6px 18px rgba(19,51,65,.18); }
 .pf-av img { width: 100%; height: 100%; object-fit: cover; }
@@ -90,5 +95,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 .empty { margin: 1.25rem 1.5rem 0; }
 .pf-enter-active, .pf-leave-active { transition: opacity .15s; }
 .pf-enter-from, .pf-leave-to { opacity: 0; }
-@media (max-width: 480px) { .pf-sec dl > div { grid-template-columns: 1fr; gap: .1rem; } }
+@media (max-width: 480px) {
+  .pf-overlay { padding: .75rem; }
+  .pf-card { max-height: calc(100vh - 1.5rem); max-height: calc(100dvh - 1.5rem); }
+  .pf-top { padding: 0 1rem; }
+  .pf-sec { margin: 1rem 1rem 0; }
+  .pf-sec dl > div { grid-template-columns: minmax(0, 1fr); gap: .05rem; padding: .5rem .8rem; }
+  .pf-sec dt { font-size: .76rem; color: var(--muted); }
+}
 </style>

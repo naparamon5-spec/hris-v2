@@ -226,6 +226,8 @@ const typeBadge = (d) =>
 .off td { color: var(--muted); background: #fafafa; }
 .empty { text-align: center; color: var(--muted); padding: 2rem 0; }
 @media (max-width: 640px) {
+  .page-head .head-actions > * { flex: 1 1 100%; }
+  .head-actions .ptabs { order: -1; }
   .period { min-width: 132px; }
   .sum { width: 100%; }
   .sum span { flex: 1; align-items: flex-start; }

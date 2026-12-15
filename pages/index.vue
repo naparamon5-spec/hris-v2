@@ -194,7 +194,7 @@ const outToday = computed(() => {
 .two > div { display: flex; flex-direction: column; min-height: 0; }
 .two > div > .wo, .two > div > .recent { flex: 1; }
 .recent > .rc { flex: 1; }
-@media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .two { grid-template-columns: minmax(0, 1fr); } }
 /* Who's out today — a single panel */
 .wo { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .wo-head { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; background: linear-gradient(135deg, #fff, #fdf1f3); border-bottom: 1px solid var(--border); }
@@ -226,7 +226,7 @@ const outToday = computed(() => {
 .wo-empty small { font-size: .78rem; color: var(--muted); }
 .wo-more { display: flex; align-items: center; gap: .55rem; padding: .7rem 1.1rem; border-top: 1px solid var(--border); font-size: .8rem; font-weight: 700; }
 .wo-more:hover { background: #fafafa; }
-@media (max-width: 480px) { .wo-head { flex-wrap: wrap; } .wo-counts { width: 100%; justify-content: flex-start; } }
+@media (max-width: 480px) { .wo-head { flex-wrap: wrap; } .wo-counts { width: 100%; justify-content: flex-start; } .wo-name { white-space: normal; } .rc-body small { white-space: normal; overflow-wrap: anywhere; } }
 /* Recent activity — one card per filing, like the mobile app */
 .sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
 .view-all { display: inline-flex; align-items: center; gap: .15rem; font-size: .8rem; font-weight: 700; }

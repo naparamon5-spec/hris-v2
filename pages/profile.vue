@@ -22,14 +22,14 @@
     </div>
 
     <div class="tabs">
-      <button v-for="t in tabs" :key="t" :class="{ on: tab === t }" :disabled="disabledTabs.includes(t)" :title="disabledTabs.includes(t) ? 'Not available yet' : undefined" @click="tab = t">{{ t }}</button>
+      <button v-for="t in tabs" :key="t" :class="{ on: tab === t }" :disabled="disabledTabs.includes(t)" :title="disabledTabs.includes(t) ? 'Not available yet' : undefined" @click="tab = t; $event.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })">{{ t }}</button>
     </div>
 
     <!-- Personal: personal + contact details, government IDs -->
     <div v-if="tab === 'Personal'" class="grid grid-2 two">
       <div class="card">
         <h3 class="h">Personal <button class="link sm edit" @click="openEdit">Edit</button></h3>
-        <div v-for="[k, v] in [...personal, ...contact]" :key="k" class="kv"><span class="m">{{ k }}</span><b>{{ v || '—' }}</b></div>
+        <div v-for="[k, v] in [...personal, ...contact]" :key="k" class="kv"><span class="m">{{ k }}</span><b><EmailText v-if="k === 'Email' && v" :value="v" /><template v-else>{{ v || '—' }}</template></b></div>
       </div>
       <div class="card">
         <h3 class="h">Government IDs</h3>
@@ -122,7 +122,7 @@
         <h2>{{ tfa.mode === 'on' ? 'Turn on two-factor authentication' : 'Turn off two-factor authentication' }}</h2>
         <template v-if="tfa.mode === 'on'">
           <p class="m">Add this account to your authenticator app (Google Authenticator, Microsoft Authenticator…) using the setup key, then enter the 6-digit code it shows.</p>
-          <div class="kv"><span class="m">Account</span><b>{{ tfa.account }}</b></div>
+          <div class="kv"><span class="m">Account</span><b><EmailText :value="tfa.account" /></b></div>
           <div class="kv"><span class="m">Setup key</span><b class="mono">{{ tfa.secret }}</b></div>
           <p class="m small">On a phone with an authenticator app, you can also <a :href="tfa.url">open the setup link</a>.</p>
         </template>
@@ -403,4 +403,17 @@ a.set { text-decoration: none; }
 .mono { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 .small { font-size: .78rem; }
 .set .note { font-size: .74rem; line-height: 1.35; margin-top: .2rem; }
+/* Phones: photo, name and bio centered in one column (same as the mobile app). */
+@media (max-width: 640px) {
+  .head { flex-direction: column; align-items: center; gap: .75rem; padding: 0 1.1rem 1.1rem; text-align: center; }
+  .head .banner { flex: none; width: calc(100% + 2.2rem); margin: 0 -1.1rem -.75rem; }
+  .head .who { flex: none; width: 100%; min-width: 0; padding-top: 0; }
+  .who h1 { font-size: 1.25rem; line-height: 1.3; }
+  .who p { font-size: .86rem; }
+  .head .featured { flex: none; width: 100%; padding-top: .35rem; text-align: left; }
+  .link { padding: .4rem .5rem; }
+  .h .edit { margin: -.4rem -.5rem 0 0; }
+  .kv .m { flex: none; max-width: 45%; }
+  .foot .btn { flex: 1; }
+}
 </style>

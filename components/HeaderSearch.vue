@@ -244,7 +244,8 @@ kbd { font: 600 .7rem Montserrat, sans-serif; color: var(--muted); background: #
 .foot { display: flex; gap: 1rem; padding: .6rem .7rem .35rem; margin-top: .3rem; border-top: 1px solid var(--border); font-size: .72rem; color: var(--muted); }
 .foot kbd { margin-right: .2rem; padding: 0 .35rem; }
 @media (max-width: 860px) {
-  .search { padding: .5rem .75rem; }
+  .search { padding: .3rem .6rem; gap: .45rem; }
+  .search input { min-height: 30px; text-overflow: ellipsis; }
   .search input { font-size: .85rem; }
   kbd, .foot { display: none; }
   .panel { position: fixed; top: 60px; left: .75rem; right: .75rem; width: auto; }

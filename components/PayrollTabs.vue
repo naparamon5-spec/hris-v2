@@ -15,5 +15,6 @@ const isTimesheet = computed(() => route.path.startsWith('/timesheet'))
 .ptabs { margin-bottom: 0; }
 .ptabs a { padding: .5rem 1.1rem; border-radius: 999px; font: 600 .85rem 'Montserrat', sans-serif; color: var(--muted); white-space: nowrap; transition: all .15s; }
 .ptabs a:hover:not(.on) { color: var(--text); }
+@media (max-width: 640px) { .ptabs { width: 100%; } .ptabs a { flex: 1; text-align: center; } }
 .ptabs a.on { color: #fff; background: var(--ardent-navy); }
 </style>

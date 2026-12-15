@@ -159,11 +159,21 @@ const cancelPw = () => { askPw.value = false; if (!unlocked.value) navigateTo('/
 .tag { font-weight: 800; letter-spacing: .3em; color: var(--ardent-red); }
 .emp { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; padding: 1.25rem 0 0; }
 .emp div { display: flex; flex-direction: column; font-size: .9rem; }
-.line { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px dashed var(--border); font-size: .9rem; }
-.line b { font-weight: 600; }
+.line { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px dashed var(--border); font-size: .9rem; }
+.line b { font-weight: 600; white-space: nowrap; }
 .tot { border-bottom: 0; border-top: 1px solid var(--text); margin-top: .25rem; }
 .tot b { font-weight: 800; }
 .netpay { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding: 1rem 1.25rem; background: #fde8eb; border-radius: 10px; }
 .netpay span { font-weight: 700; color: var(--ardent-red); text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
 .netpay strong { font-size: 1.6rem; font-weight: 800; }
+@media (max-width: 480px) {
+  .pw-card { padding: 1.5rem 1.1rem 1.2rem; }
+  .pw-actions .btn { padding-left: .5rem; padding-right: .5rem; white-space: nowrap; }
+  .locked { flex-wrap: wrap; }
+  .locked div { min-width: 0; }
+  .locked .btn { width: 100%; }
+  .slip { padding: 1.1rem; }
+  .netpay { flex-wrap: wrap; gap: .1rem 1rem; padding: .85rem 1rem; }
+  .netpay strong { font-size: 1.35rem; }
+}
 </style>

@@ -183,8 +183,16 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; font-si
   .chips { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 2rem); margin: 0 -1rem; padding: 0 1rem 2px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex-shrink: 0; }
-  .tabs { display: flex; }
-  .tabs button { flex: 1; }
+  .tabs { display: flex; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 1 0 auto; padding: .5rem .85rem; }
+  /* iPhones zoom the whole page in when a field's text is smaller than 16px. */
+  input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: 16px !important; }
+  /* Room for the full date / time ("12:00 AM") in narrow two-column rows. */
+  input[type="date"].input, input[type="time"].input { padding-left: .65rem; padding-right: .5rem; }
+  /* Long text in the row cards: label on top, text below at full width. */
+  .table.stack td.why { display: block; text-align: left; overflow-wrap: anywhere; }
+  .table.stack td.why::before { display: block; margin-bottom: .1rem; }
 
   /* Tables marked .stack become one card per row */
   .table.stack thead { display: none; }
@@ -223,7 +231,7 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; font-si
 @media (max-width: 640px) {
   .action-bar { left: 1rem; right: 1rem; transform: none; width: auto; border-radius: 18px; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .7rem; }
   .bar-enter-from, .bar-leave-to { transform: translateY(12px); }
-  .ab-btns { flex: 1 1 100%; } .ab-btns .btn { flex: 1; }
+  .ab-btns { flex: 1 1 100%; } .ab-btns .btn { flex: 1 1 auto; padding-left: .6rem; padding-right: .6rem; white-space: nowrap; }
 }
 
 /* Form error line (server messages). */

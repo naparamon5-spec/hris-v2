@@ -74,7 +74,7 @@
         <small v-if="kind === 'overtime'" class="m hint">Overtime may end at 12:00 AM (next day).</small>
       </template>
 
-      <!-- ===== Other Requests (Versatech): fields per request type ===== -->
+      <!-- ===== Other Requests: fields per request type ===== -->
       <template v-else-if="kind === 'other-requests'">
         <div class="field" :class="{ bad: bad === 'type' }">
           <label for="rf-otype">Request Type</label>
@@ -370,7 +370,6 @@ const submit = (sendNow) => {
 .modal h2 { padding-right: 2.25rem; font-size: 1.2rem; margin-bottom: 1.25rem; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
 .ca-times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.5rem; gap: .75rem; }
-@media (max-width: 480px) { .ca-times { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ca-times > :last-child { grid-column: 1 / -1; } }
 .dt { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .4rem; }
 .ro { background: #f4f5f7; color: var(--text); font-weight: 700; cursor: default; }
 .modal .input { width: 100%; min-width: 0; box-sizing: border-box; }
@@ -379,5 +378,13 @@ const submit = (sendNow) => {
 .add-row { margin-bottom: 1rem; }
 .radios { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
 .foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-@media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
+/* Phones: date + time sit side by side only when both fit in full, otherwise they stack. */
+@media (max-width: 480px) {
+  .modal { padding: 1.25rem 1.1rem; max-height: calc(100dvh - 2rem); }
+  .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .dt { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+  .ca-times { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 0 .75rem; }
+  .ca-times > :last-child { grid-column: 1 / -1; }
+  .foot .btn { flex: 1; }
+}
 </style>

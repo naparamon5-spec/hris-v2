@@ -41,12 +41,12 @@
               <input v-if="canPick(r)" v-model="selected" type="checkbox" :value="r.id" :aria-label="`Select ${r.no}`" @click.stop>
             </td>
             <template v-if="hcols">
-              <td v-for="c in hcols" :key="c.key" :data-label="c.label" :class="{ num: c.num, appr: c.key === 'approver' || c.key === 'witness' }" :title="cellOf(r, c.key)">
+              <td v-for="c in hcols" :key="c.key" :data-label="c.label" :class="{ num: c.num, no: c.key === 'no', appr: c.key === 'approver' || c.key === 'witness' }" :title="cellOf(r, c.key)">
                 <b v-if="c.key === 'no'">{{ r.no }}</b><template v-else>{{ cellOf(r, c.key) }}</template>
               </td>
             </template>
             <template v-else>
-              <td data-label="No." :title="`Filed ${r.dateFiled}`"><b>{{ r.no }}</b></td>
+              <td data-label="No." class="no" :title="`Filed ${r.dateFiled}`"><b>{{ r.no }}</b></td>
               <td v-if="showType" data-label="Type" :title="r.type">{{ r.type }}</td>
               <td data-label="Date" class="date" :title="r.date">{{ fmtDate(r.date) }}</td>
               <td data-label="Hours">{{ r.hours || '—' }}</td>
@@ -575,9 +575,9 @@ tr.fresh td { animation: fresh 2.2s ease-out; }
 @media (max-width: 640px) {
   tbody tr { position: relative; }
   tbody td.pick { position: absolute; top: .9rem; right: .5rem; width: auto; padding: 0; }
-  tbody td[data-label="No."] { display: block; text-align: left; padding: 0 2.25rem .45rem .5rem; }
-  tbody td[data-label="No."]::before { display: none; }
-  tbody td[data-label="No."] b { font-size: .95rem; }
+  tbody td.no { display: block; text-align: left; padding: 0 2.25rem .45rem .5rem; }
+  tbody td.no::before { display: none; }
+  tbody td.no b { font-size: .95rem; }
 }
 .acts .btn + .btn { margin-left: .35rem; }
 /* Desktop: the table always fits the card width (fixed column widths, long text is cut
@@ -633,5 +633,11 @@ tr.fresh td { animation: fresh 2.2s ease-out; }
 .dt-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .dt-enter-active, .dt-leave-active { transition: opacity .15s; }
 .dt-enter-from, .dt-leave-to { opacity: 0; }
-@media (max-width: 480px) { .dt-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+  .dt-card { padding: 1.2rem 1.1rem 1.1rem; }
+  .dt-head { flex-wrap: wrap; gap: .4rem; }
+  .dt-head > div { flex: 1 1 100%; }
+  .dt-grid { grid-template-columns: minmax(0, 1fr); }
+  .dt-foot .btn { flex: 1; }
+}
 </style>

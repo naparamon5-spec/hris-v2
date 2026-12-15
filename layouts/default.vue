@@ -638,9 +638,18 @@ main {
   .acct {
     flex-shrink: 0;
   }
+  /* Pinned by its right edge, so "99+" doesn't cover the avatar. */
+  .bell i {
+    top: -7px;
+    left: auto;
+    right: -9px;
+  }
   .menu {
     flex-shrink: 0;
-    padding: 0 0.25rem;
+    width: 40px;
+    height: 40px;
+    margin: 0 -0.35rem;
+    padding: 0;
   }
   .company .co-name {
     display: none;

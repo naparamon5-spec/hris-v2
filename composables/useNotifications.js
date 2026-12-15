@@ -9,7 +9,7 @@ export const useNotifications = () => {
 
   const toItem = (n) => ({
     id: n.id, title: n.title, body: n.body, when: n.time, unread: !!n.unread,
-    // created_at is not sent yet (G21): newest first falls back to id order.
+    // ISO time; null from an older server (then newest first falls back to id order).
     at: n.created_at || null,
     kind: n.kind, icon: n.icon, requestType: n.request_type, requestId: n.request_id
   })

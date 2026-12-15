@@ -93,4 +93,10 @@ const list = computed(() => companies.value.filter(c => c.name.toLowerCase().inc
 .continue { width: 100%; padding: .8rem; font-size: .95rem; }
 .continue :deep(svg) { margin-left: .1rem; }
 @media (max-width: 860px) { .back-link { padding-top: .3rem; } .co { height: auto; min-height: 56px; } .grid-co { max-height: none; overflow: visible; } }
+@media (max-width: 480px) {
+  .co { gap: .6rem; padding-right: .8rem; }
+  .co-logo { width: 76px; }
+  .co-logo :deep(.chip img) { max-width: 58px; }
+  .co-name { white-space: normal; font-size: .9rem; }
+}
 </style>

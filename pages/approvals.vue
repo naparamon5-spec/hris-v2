@@ -5,7 +5,7 @@
       <div class="tabs" role="tablist" aria-label="Approvals">
         <button
           v-for="t in tabs" :key="t.key" type="button" role="tab" :aria-selected="tab === t.key"
-          :class="{ on: tab === t.key }" @click="setTab(t.key)"
+          :class="{ on: tab === t.key }" @click="setTab(t.key); $event.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })"
         >
           {{ t.label }}<span v-if="t.count" class="count">{{ t.count }}</span>
         </button>
@@ -265,11 +265,20 @@ const { page, size, total, pages, pageRows } = usePagination(rows, 6)
 .info > b { font-weight: 700; }
 .info small { line-height: 1.45; }
 .task.done { opacity: .7; }
-.task input { accent-color: var(--ardent-red); width: 16px; height: 16px; }
+.task input[type="checkbox"] { flex: none; accent-color: var(--ardent-red); width: 16px; height: 16px; }
 .info { flex: 1; display: flex; flex-direction: column; font-size: .88rem; min-width: 0; }
 .btns { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
 .av { width: 40px; height: 40px; border-radius: 50%; background: var(--ardent-navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .78rem; flex-shrink: 0; }
 @media (max-width: 700px) { .task { flex-wrap: wrap; } .btns { width: 100%; } }
+@media (max-width: 480px) {
+  .task { align-items: flex-start; gap: .65rem; padding: .85rem .9rem; }
+  .task > input[type="checkbox"] { margin: .5rem 0 0; }
+  .task .av { width: 34px; height: 34px; font-size: .7rem; }
+  .info { overflow-wrap: anywhere; }
+  .btns .btn { flex: 1; padding-top: .55rem; padding-bottom: .55rem; }
+  .select-row { padding-left: .9rem; padding-right: 0; }
+  .select-row .all { gap: .65rem; }
+}
 .ot { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; font-size: .8rem; }
 .ot .input { width: 64px; padding: .35rem .5rem; }
 </style>

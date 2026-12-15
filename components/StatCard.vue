@@ -30,4 +30,5 @@ small { color: var(--muted); font-size: .78rem; }
 small.up { color: #18794e; }
 .track { height: 6px; border-radius: 99px; background: #f0f1f3; overflow: hidden; margin-top: .4rem; }
 .fill { height: 100%; border-radius: 99px; background: var(--grad-brand); }
+@media (max-width: 480px) { .stat { padding: 1rem; } strong { font-size: clamp(1.35rem, 7vw, 2rem); white-space: nowrap; } }
 </style>

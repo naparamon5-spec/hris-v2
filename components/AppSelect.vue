@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .as { position: relative; display: inline-block; min-width: 140px; }
 .as-twin { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
-.as.full { display: block; width: 100%; }
+.as.full { display: block; width: 100%; min-width: 0; }
 .as-btn {
   width: 100%; height: 42px; display: flex; align-items: center; justify-content: space-between; gap: .6rem;
   padding: 0 .8rem 0 1rem; background: #fff; border: 1px solid var(--border); border-radius: 12px;
@@ -151,6 +151,7 @@ onBeforeUnmount(() => {
 .as-val.ph { color: var(--muted); }
 .as-chev { flex: none; color: var(--muted); transition: transform .15s; }
 .as.open .as-chev { transform: rotate(180deg); color: var(--ardent-red); }
+@media (max-width: 360px) { .as-btn { padding: 0 .6rem 0 .75rem; gap: .3rem; font-size: .84rem; } }
 </style>
 
 <style>

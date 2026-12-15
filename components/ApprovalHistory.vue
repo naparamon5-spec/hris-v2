@@ -17,7 +17,7 @@
       <tbody>
         <tr v-for="r in pageRows" :key="r.id">
           <td data-label="No."><b>{{ r.no }}</b></td>
-          <td data-label="Employee">{{ r.name }}<br><small class="m">{{ r.empId }}</small></td>
+          <td data-label="Employee"><span>{{ r.name }}<br><small class="m">{{ r.empId }}</small></span></td>
           <td v-if="module === 'records'" data-label="Category">{{ r.app }}</td>
           <td data-label="Type">{{ r.type }}</td>
           <td data-label="Date">{{ r.date }}</td>

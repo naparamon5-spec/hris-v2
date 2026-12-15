@@ -14,7 +14,7 @@
       <div v-for="n in pageRows" :key="n.id" class="n" :class="{ unread: n.unread }" @click="open(n)">
         <span class="icon-tile"><AppIcon name="bell" /></span>
         <div><b>{{ n.title }}</b><small>{{ n.body }}</small></div>
-        <small class="m when">{{ n.when }}</small>
+        <small class="m when">{{ timeAgo(n.at, now) || n.when }}</small>
       </div>
       <p v-if="!loaded" class="empty">Loading…</p>
       <p v-else-if="error && !items.length" class="empty">{{ error }} <a href="#" @click.prevent="refresh">Try again</a></p>
@@ -28,8 +28,13 @@
 // GET /auth/notifications, POST /:id/read and /read-all (BACKEND.md §13).
 const { items, unread, loaded, error, refresh, markRead, markAllRead } = useNotifications()
 onMounted(refresh)
+// Keeps "Just now" → "1m ago" → "2m ago" moving while the page stays open.
+const now = ref(Date.now())
+let tick
+onMounted(() => { tick = setInterval(() => { now.value = Date.now() }, 15000) })
+onBeforeUnmount(() => clearInterval(tick))
 const tab = ref('All')
-// created_at isn't sent yet (G21): without it newest first falls back to id order.
+// Newest first by created_at; by id when an older server doesn't send it.
 const rows = computed(() => newestFirst(items.value.filter(n =>
   tab.value === 'All' || n.unread), n => n.at, n => n.id))
 // Click: mark read, then open the exact request it is about —
@@ -76,4 +81,11 @@ watch([rows, page, tab], refit)
 .n.unread b::after { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ardent-alert); margin-left: .5rem; vertical-align: middle; }
 .n:not(.unread) .icon-tile { background: #f0f0f2; color: var(--muted); }
 .when { white-space: nowrap; font-size: .75rem; }
+/* Phones: the time goes under the message, so the text gets the full width. */
+@media (max-width: 640px) {
+  .n { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .85rem; }
+  .n .icon-tile { grid-row: 1 / 3; }
+  .n div { overflow-wrap: anywhere; }
+  .when { grid-column: 2; }
+}
 </style>

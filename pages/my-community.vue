@@ -13,7 +13,7 @@
         <b>{{ e.name }}</b>
         <small class="m">{{ [e.role, e.department].filter(Boolean).join(' · ') }}</small>
         <!-- Email and local number are not returned by /auth/directory yet (BACKEND.md §0 #12, G13). -->
-        <div v-if="e.email || e.local" class="contact"><span v-if="e.email">✉ {{ e.email }}</span><span v-if="e.local">☎ Local {{ e.local }}</span></div>
+        <div v-if="e.email || e.local" class="contact"><span v-if="e.email">✉ <EmailText :value="e.email" /></span><span v-if="e.local">☎ Local {{ e.local }}</span></div>
         <button v-if="e.id" type="button" class="visit" @click="visiting = e">Visit Profile</button>
       </div>
     </div>
@@ -91,5 +91,5 @@ watch(pageRows, () => nextTick(fit))
 .visit { margin-top: auto; align-self: stretch; padding-top: .7rem; border: 0; border-top: 1px solid var(--border); background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--text, #1f2d3d); cursor: pointer; }
 .visit:hover, .visit:focus-visible { color: var(--ardent-red); }
 .person .m { margin-bottom: .6rem; }
-.contact { display: flex; flex-direction: column; gap: .15rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); word-break: break-all; }
+.contact { display: flex; flex-direction: column; gap: .15rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
 </style>

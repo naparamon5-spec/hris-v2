@@ -22,7 +22,7 @@
       <p v-else-if="!rows.length" class="empty">No payslips match these filters. <a href="#" @click.prevent="reset">Clear filters</a></p>
       <NuxtLink v-for="p in pageRows" :key="p.id" :to="`/payroll/${p.id}`" class="row">
         <span class="icon-tile"><AppIcon name="wallet" /></span>
-        <div><b>Period {{ p.period }} · {{ p.label }}</b><small class="m">Pay date {{ p.payDate }}</small></div>
+        <div><b>Period {{ p.period }} · <span class="nobr">{{ p.label }}</span></b><small class="m">Pay date {{ p.payDate }}</small></div>
         <AppIcon name="chevron" class="m" />
       </NuxtLink>
     </div>
@@ -179,7 +179,7 @@ const { page, size, total, pages, pageRows } = usePagination(rows, 6)
 .dd { flex: 0 0 auto; }
 .dd-month { min-width: 11rem; }
 .count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 .4rem; margin-left: .35rem; border-radius: 99px; background: #e7eef2; color: var(--ardent-navy); font-size: .68rem; letter-spacing: 0; }
-@media (max-width: 640px) { .dd { flex: 1 1 calc(50% - .4rem); } .dd-month { min-width: 0; } }
+@media (max-width: 640px) { .toolbar .dd { flex: 1 1 calc(50% - .4rem); min-width: 0; } .row { gap: .75rem; } }
 /* Phones: Payslips / Timesheet tabs on top, then a full-width Download button on one line. */
 @media (max-width: 640px) {
   .page-head .head-actions > * { flex: 1 1 100%; }
@@ -189,6 +189,7 @@ const { page, size, total, pages, pageRows } = usePagination(rows, 6)
   .foot .btn { flex: 1; padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
 }
 .row { display: flex; align-items: center; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--border); color: inherit; }
+.nobr { white-space: nowrap; }
 .row:last-child { border-bottom: 0; }
 .row div { display: flex; flex-direction: column; flex: 1; }
 .overlay { position: fixed; inset: 0; background: rgba(19,51,65,.45); display: grid; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; place-items: center; z-index: 50; padding: 1rem; }
@@ -203,7 +204,7 @@ const { page, size, total, pages, pageRows } = usePagination(rows, 6)
 .pick .sel { margin-left: auto; }
 .foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
 /* Year + Month side by side, Cutoff on its own row, so every label fits in full. */
-.bfilters { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
+.bfilters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: .5rem; }
 .bfilters > :last-child { grid-column: 1 / -1; }
 .bf-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
 .bf-clear { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--brand-line, #f3c4cc); background: var(--brand-soft, #fff5f6); color: var(--ardent-red); font: 600 .74rem 'Montserrat', sans-serif; padding: .2rem .65rem; border-radius: 999px; cursor: pointer; transition: background .15s; }
