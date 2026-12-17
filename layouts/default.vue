@@ -150,6 +150,9 @@ onMounted(() => { refreshNotifications(); poll = setInterval(refreshNotification
 onBeforeUnmount(() => clearInterval(poll))
 // Approvals (Pending / Approved Records / Approved Requests) only shows for approvers.
 const { canApprove } = useApprovals()
+// Appraisals only shows for companies that have it switched on.
+const { enabled: hasAppraisals, canManage: managesAppraisals } = useAppraisals()
+const { canManage: managesMemos } = useMemos()
 // Sidebar sections (like v1's MENU / RECORD-REQUEST / APPS headings).
 const navGroups = computed(() => [
   {
@@ -158,8 +161,9 @@ const navGroups = computed(() => [
       { to: '/', label: 'Home', icon: 'home' },
       { to: '/requests', label: 'Requests', icon: 'requests' },
       { to: '/leave-hours', label: 'Leave Hours', icon: 'hourglass' },
-      { to: '/payroll', label: 'Payslip', icon: 'wallet', also: ['/timesheet'] }
-    ]
+      { to: '/payroll', label: 'Payslip', icon: 'wallet', also: ['/timesheet'] },
+      hasAppraisals.value && { to: '/appraisals', label: 'Appraisals', icon: 'award' }
+    ].filter(Boolean)
   },
   {
     title: 'Team',
@@ -169,6 +173,10 @@ const navGroups = computed(() => [
     ]
   },
   canApprove.value && { title: 'Approver', items: [{ to: '/approvals', label: 'Approvals', icon: 'check' }] },
+  (managesAppraisals.value || managesMemos.value) && { title: 'HR', items: [
+    managesAppraisals.value && { to: '/appraisal-admin', label: 'Manage Appraisals', icon: 'table' },
+    managesMemos.value && { to: '/memos', label: 'Memos', icon: 'doc' }
+  ].filter(Boolean) },
   // Apps: Ticket (another Ardent app, new tab) and the office phone Directory.
   { title: 'Apps', items: [
     { to: 'https://ticket.ardentnetworks.com.ph/login', label: 'Ticket', icon: 'ticket', external: true }

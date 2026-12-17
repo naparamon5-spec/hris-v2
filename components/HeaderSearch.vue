@@ -45,6 +45,8 @@ onBeforeUnmount(() => mq?.removeEventListener('change', onMq))
 const api = useApi()
 const { user } = useSession()
 const { canApprove: canApproveRef, approvesRequests, access } = useApprovals()
+const { enabled: hasAppraisals, canManage: managesAppraisals } = useAppraisals()
+const { canManage: managesMemos } = useMemos()
 const canApprove = computed(() => canApproveRef.value)
 const src = useState('search-cache', () => null)
 const loadSources = async () => {
@@ -82,6 +84,9 @@ const pages = computed(() => [
   { label: 'Leave Hours', to: '/leave-hours', icon: 'hourglass', kw: 'balance vl sl ut undertime credits' },
   { label: 'Payslips', to: '/payroll', icon: 'wallet', kw: 'payroll pay salary' },
   { label: 'Timesheet', to: '/timesheet', icon: 'table', kw: 'time in out dtr attendance' },
+  ...(hasAppraisals.value ? [{ label: 'Appraisals', to: '/appraisals', icon: 'award', kw: 'pars performance review rating kpi kra' }] : []),
+  ...(managesAppraisals.value ? [{ label: 'Manage Appraisals', to: '/appraisal-admin', icon: 'table', kw: 'hr cycle pars forms release' }] : []),
+  ...(managesMemos.value ? [{ label: 'Memos', to: '/memos', icon: 'doc', kw: 'hr disciplinary nte notice to explain warning suspension violation commendation' }] : []),
   { label: "Who's Out", to: '/whos-out', icon: 'calendar', kw: 'whos out absent calendar' },
   { label: 'My Community', to: '/my-community', icon: 'people', kw: 'community people employees colleagues profile' },
   // Hidden with the Apps → Directory menu item until DB_HOST_DIR is set (BACKEND.md G13):

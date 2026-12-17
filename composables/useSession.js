@@ -8,6 +8,10 @@ export const useSession = () => {
   const user = useState('user', () => null)
   const profile = useState('profile', () => null)
   const approver = useState('approverAccess', () => null)
+  // { enabled, canManage }; null when the server has no appraisals module.
+  const appraisalAccess = useState('appraisalAccess', () => null)
+  // { enabled, canManage, minReplyDays }; null when the server has no memos module.
+  const memoAccess = useState('memoAccess', () => null)
 
   const signedIn = computed(() => !!access.value)
 
@@ -24,6 +28,8 @@ export const useSession = () => {
     user.value = null
     profile.value = null
     approver.value = null
+    appraisalAccess.value = null
+    memoAccess.value = null
     // useCookie writes the browser cookie later (on its watcher), so a navigateTo('/login')
     // right after signing out could still see the old token and bounce back to Home.
     // Expire the cookies now and re-sync every useCookie ref that reads them.
@@ -44,21 +50,25 @@ export const useSession = () => {
 
   // After a page refresh: who is signed in, their profile and approver access.
   const load = async () => {
-    const [me, prof, acc] = await Promise.all([
+    const [me, prof, acc, appr, memo] = await Promise.all([
       api('/auth/me'),
       api('/auth/profile').catch(() => null),
-      api('/auth/approvals/access').catch(() => null)
+      api('/auth/approvals/access').catch(() => null),
+      api('/appraisals/access').catch(() => null),
+      api('/memos/access').catch(() => null)
     ])
     user.value = me
     profile.value = prof
     approver.value = acc
+    appraisalAccess.value = appr
+    memoAccess.value = memo
   }
 
   const reloadAccess = async () => {
     try { approver.value = await api('/auth/approvals/access') } catch { /* keep the old one */ }
   }
 
-  return { signedIn, signIn, signOut, clear, user, profile, access: approver, load, reloadAccess }
+  return { signedIn, signIn, signOut, clear, user, profile, access: approver, appraisalAccess, memoAccess, load, reloadAccess }
 }
 
 // Header / Home / Profile view of the signed-in employee (BACKEND.md §5.1 toUser).

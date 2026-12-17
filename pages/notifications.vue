@@ -50,6 +50,7 @@ const open = async (n) => {
   if (n.kind === 'timesheet') return navigateTo(id ? { path: '/timesheet', query: { period: id } } : '/timesheet')
   if (n.kind === 'payday') return navigateTo('/payroll')
   if (n.kind === 'whos_out') return navigateTo('/whos-out')
+  if (n.kind === 'appraisal') return navigateTo('/appraisals')
   const route = siteRouteFor(n.requestType)
   if (route) navigateTo(id ? { path: `/requests/${route}`, query: { view: id } } : `/requests/${route}`)
 }
