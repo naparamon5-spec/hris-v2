@@ -15,7 +15,7 @@
         </div>
       </div>
     </div>
-    <p class="note m"><AppIcon name="clock" :size="14" /> Balances appear once your requests are approved.</p>
+    <p class="note m"><AppIcon name="clock" :size="14" /> Your balance updates after your approved leave is posted.</p>
   </div>
 </template>
 
