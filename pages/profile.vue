@@ -139,17 +139,20 @@
     <!-- Edit personal info: PUT /auth/profile/background (email change needs the password). -->
     <Teleport to="body">
     <div v-if="edit.open" class="overlay" @keydown.esc="edit.open = false">
-      <form class="card modal" @submit.prevent="saveEdit">
+      <form class="card modal wide" role="dialog" aria-modal="true" aria-labelledby="ed-title" @submit.prevent="saveEdit">
         <DialogClose @click="edit.open = false" />
-        <h2>Edit personal info</h2>
-        <div v-for="fld in EDIT_FIELDS" :key="fld.key" class="field" :class="{ bad: fld.key === 'email' && /email/i.test(edit.err) }">
-          <label :for="'ed-' + fld.key">{{ fld.label }}</label>
-          <input :id="'ed-' + fld.key" v-model="edit.f[fld.key]" class="input" :type="fld.type || 'text'" style="width:100%">
-        </div>
-        <div v-if="edit.f.email !== edit.orig.email" class="field" :class="{ bad: /password/i.test(edit.err) }">
-          <label for="ed-pw">Current password (needed to change your email)</label>
-          <input id="ed-pw" v-model="edit.password" class="input" type="password" autocomplete="current-password" style="width:100%" required>
-        </div>
+        <h2 id="ed-title">Edit personal info</h2>
+        <fieldset v-for="g in EDIT_GROUPS" :key="g" class="ed-group">
+          <legend>{{ g }}</legend>
+          <div v-for="fld in EDIT_FIELDS.filter(x => x.group === g)" :key="fld.key" class="field" :class="{ full: fld.full, bad: fld.key === 'email' && /email/i.test(edit.err) }">
+            <label :for="'ed-' + fld.key">{{ fld.label }}</label>
+            <input :id="'ed-' + fld.key" v-model="edit.f[fld.key]" class="input" :type="fld.type || 'text'" style="width:100%">
+          </div>
+          <div v-if="g === 'Contact' && edit.f.email !== edit.orig.email" class="field full" :class="{ bad: /password/i.test(edit.err) }">
+            <label for="ed-pw">Current password (needed to change your email)</label>
+            <input id="ed-pw" v-model="edit.password" class="input" type="password" autocomplete="current-password" style="width:100%" required>
+          </div>
+        </fieldset>
         <p v-if="edit.err" class="err">{{ edit.err }}</p>
         <div class="foot">
           <button type="button" class="btn btn-ghost" @click="edit.open = false">Cancel</button>
@@ -290,11 +293,17 @@ const logOut = async () => {
 }
 
 // Edit personal info (PUT /auth/profile/background).
+// Two columns on desktop, one on phones; `full` fields take the whole row.
+const EDIT_GROUPS = ['Personal', 'Contact']
 const EDIT_FIELDS = [
-  { key: 'nickname', label: 'Nickname' }, { key: 'mobile', label: 'Mobile', type: 'tel' },
-  { key: 'telephone', label: 'Telephone', type: 'tel' }, { key: 'email', label: 'Email', type: 'email' },
-  { key: 'address', label: 'Address' }, { key: 'birthplace', label: 'Birthplace' },
-  { key: 'civil_status', label: 'Civil status' }, { key: 'religion', label: 'Religion' }
+  { group: 'Personal', key: 'nickname', label: 'Nickname' },
+  { group: 'Personal', key: 'civil_status', label: 'Civil status' },
+  { group: 'Personal', key: 'birthplace', label: 'Birthplace' },
+  { group: 'Personal', key: 'religion', label: 'Religion' },
+  { group: 'Contact', key: 'mobile', label: 'Mobile', type: 'tel' },
+  { group: 'Contact', key: 'telephone', label: 'Telephone', type: 'tel' },
+  { group: 'Contact', key: 'email', label: 'Email', type: 'email', full: true },
+  { group: 'Contact', key: 'address', label: 'Address', full: true }
 ]
 const edit = reactive({ open: false, f: {}, orig: {}, password: '', err: '', busy: false })
 const openEdit = () => {
@@ -397,6 +406,12 @@ a.set { text-decoration: none; }
 .switch input:checked + i::after { left: 21px; }
 .overlay { position: fixed; inset: 0; background: rgba(19,51,65,.45); display: grid; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; place-items: center; z-index: 50; padding: 1rem; }
 .modal { position: relative; width: 100%; max-width: 460px; }
+.modal.wide { max-width: 760px; }
+.ed-group { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
+.ed-group + .ed-group { margin-top: .5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.ed-group legend { float: left; grid-column: 1 / -1; padding: 0; margin-bottom: .75rem; font-size: .72rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: .05em; }
+.ed-group .full { grid-column: 1 / -1; }
+@media (max-width: 640px) { .ed-group { grid-template-columns: minmax(0, 1fr); } }
 .modal h2 { padding-right: 2.25rem; font-size: 1.2rem; margin-bottom: 1rem; }
 .foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
 .h .edit { float: right; font-size: .75rem; }
