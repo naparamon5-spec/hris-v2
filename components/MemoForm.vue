@@ -9,32 +9,34 @@
         <div><small class="m">Employee</small><b>{{ person.name }}</b><span class="m">{{ [person.position, person.department].filter(Boolean).join(' · ') }}</span></div>
         <button type="button" class="btn btn-ghost btn-sm" @click="pick('')">Change</button>
       </div>
-      <PersonPicker v-else :model-value="f.employeeId" label="Employee" :people="people" @update:model-value="pick" />
+      <PersonPicker v-else :model-value="f.employeeId" label="Employee" :people="people" wide @update:model-value="pick" />
 
       <template v-if="person">
-        <div class="field">
-          <label for="mf-type">Memo type</label>
-          <AppSelect id="mf-type" v-model="f.typeId" :options="typeOptions" full />
-          <small v-if="type?.description" class="m">{{ type.description }}</small>
-        </div>
-        <div v-if="followable.length" class="field">
-          <label for="mf-follows">Follows an earlier memo</label>
-          <AppSelect id="mf-follows" v-model="f.relatedMemoId" :options="[{ value: '', label: 'No' }, ...followable]" full />
-          <small v-if="type?.needsPriorNotice && !f.relatedMemoId" class="warn">A {{ type.name }} should follow a Notice to Explain.</small>
-        </div>
-        <div v-if="type?.needsViolation" class="field"><label for="mf-vio">Violation</label><AppSelect id="mf-vio" v-model="f.violationId" :options="violationOptions" full /></div>
-        <div v-if="type?.countsAsOffense" class="field">
-          <label for="mf-off">Offense level</label>
-          <div class="inline">
-            <input id="mf-off" v-model="f.offenseNo" class="input tiny" type="number" min="1" max="99" step="1">
-            <span v-if="offenses" class="m">
-              {{ offenses.total ? `${offenses.total} earlier for this violation, ${offenses.last12Months} in the last 12 months.` : 'None earlier for this violation in HRIS.' }}
-              <button v-for="n in suggestions" :key="n" type="button" class="link" @click="f.offenseNo = n">Use {{ offenseLabel(n) }}</button>
-            </span>
-          </div>
-          <small v-if="offenses && history.oldMemos.length" class="m">Memos from the old website aren't counted. Check the list beside this form.</small>
-        </div>
         <div class="two">
+          <div class="field">
+            <label for="mf-type">Memo type</label>
+            <AppSelect id="mf-type" v-model="f.typeId" :options="typeOptions" full />
+            <small v-if="type?.description" class="m">{{ type.description }}</small>
+          </div>
+          <div v-if="followable.length" class="field">
+            <label for="mf-follows">Follows an earlier memo</label>
+            <AppSelect id="mf-follows" v-model="f.relatedMemoId" :options="[{ value: '', label: 'No' }, ...followable]" full />
+            <small v-if="type?.needsPriorNotice && !f.relatedMemoId" class="warn">A {{ type.name }} should follow a Notice to Explain.</small>
+          </div>
+          <div v-if="type?.needsViolation" class="field"><label for="mf-vio">Violation</label><AppSelect id="mf-vio" v-model="f.violationId" :options="violationOptions" full /></div>
+          <div v-if="type?.countsAsOffense" class="field">
+            <label for="mf-off">Offense level</label>
+            <div class="inline">
+              <input id="mf-off" v-model="f.offenseNo" class="input tiny" type="number" min="1" max="99" step="1">
+              <span v-if="offenses" class="m">
+                {{ offenses.total ? `${offenses.total} earlier for this violation, ${offenses.last12Months} in the last 12 months.` : 'None earlier for this violation in HRIS.' }}
+                <button v-for="n in suggestions" :key="n" type="button" class="link" @click="f.offenseNo = n">Use {{ offenseLabel(n) }}</button>
+              </span>
+            </div>
+            <small v-if="offenses && history.oldMemos.length" class="m">Memos from the old website aren't counted. Check the list beside this form.</small>
+          </div>
+        </div>
+        <div class="dates">
           <div class="field"><label for="mf-date">Memo date</label><input id="mf-date" v-model="f.memoDate" class="input" type="date" :max="today"></div>
           <div v-if="type?.kind !== 'recognition'" class="field"><label for="mf-inc">Incident date</label><input id="mf-inc" v-model="f.incidentDate" class="input" type="date" :max="f.memoDate || today"></div>
           <div v-if="type?.hasReplyDeadline" class="field">
@@ -180,7 +182,7 @@ onBeforeRouteLeave(() => !dirty.value || confirm({ title: 'Leave without saving?
 
 <style scoped>
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
-.main:only-child { grid-column: 1 / -1; max-width: 760px; width: 100%; }
+.main:only-child { grid-column: 1 / -1; }
 .side { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; }
 h2 { font-size: 1rem; margin-bottom: .8rem; }
 .who { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
@@ -188,7 +190,9 @@ h2 { font-size: 1rem; margin-bottom: .8rem; }
 .who small { font-size: .75rem; }
 .who span { font-size: .84rem; }
 .who .btn { flex: none; }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .9rem; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; align-items: start; }
+.dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 0 1.25rem; align-items: start; }
+.two > *, .dates > * { min-width: 0; }
 .input { width: 100%; }
 .input.tiny { width: 90px; flex: none; }
 .inline { display: flex; align-items: center; gap: .9rem; font-size: .83rem; }

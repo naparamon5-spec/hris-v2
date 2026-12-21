@@ -24,87 +24,101 @@
         <p v-if="notice" class="notice">{{ notice }}</p>
       </div>
 
-      <AppraisalHrPanel
-        v-if="visibility.canManage" :appraisal="appraisal" :cycle="cycle"
-        @changed="async (m) => { await load(); flash(m) }" @failed="flash" @removed="navigateTo(`/appraisal-admin/${cycle.id}`)"
-      />
-
-      <!-- Result, once released -->
-      <div v-if="visibility.released && appraisal.displayScore !== null" class="card result">
-        <div class="final">
-          <small class="m">{{ visibility.isSubject ? 'Your result' : 'Result' }}</small>
-          <strong>{{ appraisalScore(appraisal.displayScore) }}</strong>
-          <span>{{ appraisal.finalBand?.label }}</span>
-          <small class="m">out of {{ appraisalScore(appraisal.scoreScale.max) }}</small>
-        </div>
-        <div class="sign">
-          <p v-if="appraisal.isOverridden"><b>Adjusted by HR:</b> {{ appraisal.overrideReason }}</p>
-          <template v-if="visibility.isSubject && !appraisal.acknowledgedAt">
-            <p>Please confirm that you have seen this result. This does not mean you agree: add a comment if you don't.</p>
-            <textarea v-model="ackComment" class="input" rows="2" maxlength="10000" aria-label="Comment on your result" placeholder="Comment (optional)" />
-            <button class="btn btn-primary" :disabled="busy" :aria-busy="busy" @click="doAcknowledge">Acknowledge</button>
-          </template>
-          <p v-else-if="appraisal.acknowledgedAt">
-            Acknowledged by {{ appraisal.employee.name }} on {{ appraisalDate(appraisal.acknowledgedAt) }}.
-            <em v-if="appraisal.acknowledgementComment">“{{ appraisal.acknowledgementComment }}”</em>
-          </p>
-          <p v-else class="m">Waiting for {{ appraisal.employee.name }} to acknowledge.</p>
-        </div>
-      </div>
-
-      <!-- The form -->
-      <section v-for="s in form.sections" :id="`section-${s.id}`" :key="s.id" class="card sec">
-        <div class="sec-head">
-          <h2>{{ s.title }}</h2>
-          <span class="m">{{ s.isScored ? `${s.weight}% of the score` : 'Not scored' }}</span>
-        </div>
-        <p v-if="s.description" class="m sec-desc">{{ s.description }}</p>
-        <details v-if="guideOf(s)" class="guide">
-          <summary>What each mark means</summary>
-          <dl><template v-for="o in guideOf(s)" :key="o.id"><dt>{{ o.label }}</dt><dd>{{ o.description }}</dd></template></dl>
-        </details>
-
-        <AppraisalQuestion
-          v-for="q in s.items" :key="q.id" :q="q" :answer="isMine(q) ? answers[q.id] : null" :readonly="!editable || !isMine(q)"
-          :reason="editable && isMine(q) ? needsReason(q) : ''" :others="othersOf(q)" :removable="q.isCustom && canEditIndicators"
-          @change="setAnswer(q.id, $event)" @remove="doRemove(q)"
+      <div class="body">
+        <AppraisalHrPanel
+          v-if="visibility.canManage" :appraisal="appraisal" :cycle="cycle"
+          @changed="async (m) => { await load(); flash(m) }" @failed="flash" @removed="navigateTo(`/appraisal-admin/${cycle.id}`)"
         />
-        <p v-if="!s.items.length" class="m none">
-          {{ canEditIndicators ? 'No indicators yet. Add what this employee is rated on.' : 'No indicators yet. The immediate head adds them for each employee.' }}
-        </p>
-        <form v-if="s.allowsCustomItems && canEditIndicators" class="add" @submit.prevent="doAdd(s)">
-          <input v-model="drafts[s.id]" class="input" maxlength="500" :aria-label="`New indicator for ${s.title}`" placeholder="Close month-end within 3 working days">
-          <button class="btn btn-ghost" :disabled="busy || !drafts[s.id]?.trim()"><AppIcon name="plus" :size="15" /> Add indicator</button>
-        </form>
-      </section>
 
-      <!-- Overall comments -->
-      <div v-if="editable || comments.length" class="card sec">
-        <h2>Overall comment</h2>
-        <textarea v-if="editable" class="input" rows="3" maxlength="10000" :value="overallComment" aria-label="Overall comment" placeholder="Anything to add for the record (optional)" @input="setOverall($event.target.value)" />
-        <p v-for="r in comments" :key="r.id" class="comment"><small class="m">{{ RATER_LABELS[r.role] }}</small>{{ r.overallComment }}</p>
+        <!-- Result, once released -->
+        <div v-if="visibility.released && appraisal.displayScore !== null" class="card result">
+          <div class="final">
+            <small class="m">{{ visibility.isSubject ? 'Your result' : 'Result' }}</small>
+            <strong>{{ appraisalScore(appraisal.displayScore) }}</strong>
+            <span>{{ appraisal.finalBand?.label }}</span>
+            <small class="m">out of {{ appraisalScore(appraisal.scoreScale.max) }}</small>
+          </div>
+          <div class="sign">
+            <p v-if="appraisal.isOverridden"><b>Adjusted by HR:</b> {{ appraisal.overrideReason }}</p>
+            <template v-if="visibility.isSubject && !appraisal.acknowledgedAt">
+              <p>Please confirm that you have seen this result. This does not mean you agree: add a comment if you don't.</p>
+              <textarea v-model="ackComment" class="input" rows="2" maxlength="10000" aria-label="Comment on your result" placeholder="Comment (optional)" />
+              <button class="btn btn-primary" :disabled="busy" :aria-busy="busy" @click="doAcknowledge">Acknowledge</button>
+            </template>
+            <p v-else-if="appraisal.acknowledgedAt">
+              Acknowledged by {{ appraisal.employee.name }} on {{ appraisalDate(appraisal.acknowledgedAt) }}.
+              <em v-if="appraisal.acknowledgementComment">“{{ appraisal.acknowledgementComment }}”</em>
+            </p>
+            <p v-else class="m">Waiting for {{ appraisal.employee.name }} to acknowledge.</p>
+          </div>
+        </div>
+
+        <!-- The form -->
+        <section v-for="s in form.sections" :id="`section-${s.id}`" :key="s.id" class="card sec">
+          <div class="sec-head">
+            <h2>{{ s.title }}</h2>
+            <span class="m">{{ s.isScored ? `${s.weight}% of the score` : 'Not scored' }}</span>
+          </div>
+          <p v-if="s.description" class="m sec-desc">{{ s.description }}</p>
+          <details v-if="guideOf(s)" class="guide">
+            <summary>What each mark means</summary>
+            <dl><template v-for="o in guideOf(s)" :key="o.id"><dt>{{ o.label }}</dt><dd>{{ o.description }}</dd></template></dl>
+          </details>
+
+          <AppraisalQuestion
+            v-for="q in s.items" :key="q.id" :q="q" :answer="isMine(q) ? answers[q.id] : null" :readonly="!editable || !isMine(q)"
+            :reason="editable && isMine(q) ? needsReason(q) : ''" :others="othersOf(q)" :removable="q.isCustom && canEditIndicators"
+            @change="setAnswer(q.id, $event)" @remove="doRemove(q)"
+          />
+          <p v-if="!s.items.length" class="m none">
+            {{ canEditIndicators ? 'No indicators yet. Add what this employee is rated on.' : 'No indicators yet. The immediate head adds them for each employee.' }}
+          </p>
+          <form v-if="s.allowsCustomItems && canEditIndicators" class="add" @submit.prevent="doAdd(s)">
+            <input v-model="drafts[s.id]" class="input" maxlength="500" :aria-label="`New indicator for ${s.title}`" placeholder="Close month-end within 3 working days">
+            <button class="btn btn-ghost" :disabled="busy || !drafts[s.id]?.trim()"><AppIcon name="plus" :size="15" /> Add indicator</button>
+          </form>
+        </section>
+
+        <!-- Overall comments -->
+        <div v-if="editable || comments.length" class="card sec">
+          <h2>Overall comment</h2>
+          <textarea v-if="editable" class="input" rows="3" maxlength="10000" :value="overallComment" aria-label="Overall comment" placeholder="Anything to add for the record (optional)" @input="setOverall($event.target.value)" />
+          <p v-for="r in comments" :key="r.id" class="comment"><small class="m">{{ RATER_LABELS[r.role] }}</small>{{ r.overallComment }}</p>
+        </div>
       </div>
 
-      <!-- Submit -->
-      <div v-if="editable" class="card finish">
-        <div class="prog">
-          <div class="track" role="progressbar" aria-label="Required questions answered" :aria-valuenow="progress.done" aria-valuemin="0" :aria-valuemax="progress.total"><i :style="{ width: progress.pct + '%' }" /></div>
-          <span>{{ progress.done }} of {{ progress.total }} required answered</span>
+      <!-- Side panel: stays in view while scrolling; on small screens it ends the form. -->
+      <aside class="rail">
+        <nav class="card jump" aria-label="Parts of this form">
+          <h2>{{ editable ? 'Your progress' : 'On this form' }}</h2>
+          <div v-if="editable" class="prog">
+            <div class="track" role="progressbar" aria-label="Required questions answered" :aria-valuenow="progress.done" aria-valuemin="0" :aria-valuemax="progress.total"><i :style="{ width: progress.pct + '%' }" /></div>
+            <span>{{ progress.done }} of {{ progress.total }} required answered</span>
+          </div>
+          <ul class="parts">
+            <li v-for="s in parts" :key="s.id">
+              <a :href="`#section-${s.id}`" @click.prevent="goTo(`section-${s.id}`)">{{ s.title }}</a>
+              <span v-if="s.total" :class="{ done: s.ok }">{{ s.done }}/{{ s.total }}</span>
+            </li>
+          </ul>
+        </nav>
+
+        <div v-if="editable" class="card finish">
+          <div v-if="blockers.length" class="left">
+            <b>Left to do before you can submit</b>
+            <ul>
+              <li v-for="b in blockers.slice(0, showAll ? undefined : 4)" :key="b.id + b.text">
+                <a v-if="b.id" :href="`#${b.id}`" @click.prevent="goTo(b.id)">{{ b.text }}</a><template v-else>{{ b.text }}</template>
+              </li>
+            </ul>
+            <a v-if="blockers.length > 4 && !showAll" href="#" @click.prevent="showAll = true">Show {{ blockers.length - 4 }} more</a>
+          </div>
+          <button class="btn btn-primary" :disabled="busy || !!blockers.length" :aria-busy="busy" @click="doSubmit">Submit</button>
           <span class="saved" :class="{ bad: saveError }" role="status">
             {{ saveLabel }} <a v-if="saveError" href="#" @click.prevent="save">Try again</a>
           </span>
         </div>
-        <div v-if="blockers.length" class="left">
-          <b>Left to do before you can submit</b>
-          <ul>
-            <li v-for="b in blockers.slice(0, showAll ? undefined : 4)" :key="b.id + b.text">
-              <a v-if="b.id" :href="`#${b.id}`" @click.prevent="goTo(b.id)">{{ b.text }}</a><template v-else>{{ b.text }}</template>
-            </li>
-          </ul>
-          <a v-if="blockers.length > 4 && !showAll" href="#" @click.prevent="showAll = true">Show {{ blockers.length - 4 }} more</a>
-        </div>
-        <button class="btn btn-primary" :disabled="busy || !!blockers.length" :aria-busy="busy" @click="doSubmit">Submit</button>
-      </div>
+      </aside>
     </div>
     <Toast :msg="toast" />
   </div>
@@ -119,7 +133,7 @@ const fromHr = route.query.from === 'hr'
 const {
   loading, error, load, appraisal, form, cycle, myRater, role, editable, visibility,
   answers, overallComment, setAnswer, setOverall, save, saving, saveError, savedOnce, hasUnsaved,
-  isMine, needsReason, progress, blockers, canEditIndicators,
+  isMine, isAnswered, needsReason, progress, blockers, canEditIndicators,
   submit, acknowledge, addIndicator, removeIndicator
 } = useAppraisalForm(id)
 const { confirm } = useConfirm()
@@ -172,6 +186,11 @@ const byQuestion = computed(() => {
 const othersOf = (q) => byQuestion.value[q.id] || []
 const comments = computed(() => appraisal.value.raters.filter(r => r.overallComment && !(editable.value && r.id === myRater.value.id)))
 
+// Side panel: each part, with how many of my required questions are answered.
+const parts = computed(() => form.value.sections.map(s => {
+  const required = editable.value ? s.items.filter(q => q.isRequired && isMine(q)) : []
+  return { id: s.id, title: s.title, total: required.length, done: required.filter(isAnswered).length, ok: required.every(isAnswered) && !s.items.some(q => isMine(q) && needsReason(q)) }
+}))
 const showAll = ref(false)
 const goTo = (anchor) => {
   const el = document.getElementById(anchor)
@@ -198,8 +217,20 @@ const doAcknowledge = () => act(() => acknowledge(ackComment.value), 'Result ack
 </script>
 
 <style scoped>
-.sheet { max-width: 900px; display: grid; gap: 1rem; }
+/* Full width: header on top, the form beside a side panel that stays in view. */
+.sheet { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
 .sheet > * { min-width: 0; }
+.head { grid-column: 1 / -1; }
+.body, .rail { display: grid; gap: 1rem; }
+.body > * { min-width: 0; }
+.rail { position: sticky; top: 84px; max-height: calc(100dvh - 100px); overflow-y: auto; scrollbar-width: thin; }
+.parts { list-style: none; margin: .9rem 0 0; padding: 0; font-size: .84rem; }
+.parts li { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--border); }
+.parts li:last-child { padding-bottom: 0; }
+.parts a { min-width: 0; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.parts a:hover { color: var(--ardent-red); }
+.parts span { flex: none; font-size: .78rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.parts .done { color: #18794e; }
 h2 { font-size: 1.05rem; }
 .who { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .who > div { min-width: 0; overflow-wrap: anywhere; }
@@ -234,18 +265,23 @@ h2 { font-size: 1.05rem; }
 .sec > .input { width: 100%; margin-top: .8rem; }
 .comment { margin: .8rem 0 0; font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .comment small { display: block; font-weight: 700; }
-.finish { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
-.prog { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; font-size: .84rem; font-weight: 600; }
-.track { flex: 1 0 100%; height: 8px; border-radius: 99px; background: #eef0f2; overflow: hidden; }
+.finish { display: flex; flex-direction: column; gap: .8rem; }
+.finish .btn { width: 100%; }
+.prog { display: grid; gap: .45rem; margin-top: .8rem; font-size: .82rem; font-weight: 600; }
+.track { height: 8px; border-radius: 99px; background: #eef0f2; overflow: hidden; }
 .track i { display: block; height: 100%; border-radius: 99px; background: var(--ardent-navy); transition: width .2s; }
-.saved { color: var(--muted); font-weight: 500; }
+.saved { color: var(--muted); font-size: .8rem; font-weight: 500; text-align: center; }
 .saved.bad { color: var(--ardent-alert); font-weight: 600; }
 .left { font-size: .86rem; }
 .left ul { margin: .4rem 0; padding-left: 1.1rem; }
 .left li { margin: .2rem 0; overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; max-height: none; overflow: visible; }
+}
 @media (max-width: 640px) {
   .result { flex-direction: column; align-items: stretch; gap: 1rem; }
   .add { flex-direction: column; }
-  .finish > .btn, .sign .btn { width: 100%; }
+  .sign .btn { width: 100%; }
 }
 </style>

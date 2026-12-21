@@ -201,7 +201,7 @@ export const useAppraisalForm = (id) => {
   return {
     loading, error, load, appraisal, form, cycle, myRater, role, editable, visibility,
     answers, overallComment, setAnswer, setOverall, save, saving, saveError, savedOnce, hasUnsaved,
-    isMine, needsReason, progress, blockers, canEditIndicators,
+    isMine, isAnswered, needsReason, progress, blockers, canEditIndicators,
     submit, acknowledge, addIndicator, removeIndicator
   }
 }

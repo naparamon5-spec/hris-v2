@@ -1,7 +1,7 @@
 <template>
   <!-- One question on an appraisal form: the mark (or text / number), the comment, and what
        the other raters answered once this viewer may see it. -->
-  <div :id="`q-${q.id}`" class="q" :class="{ review: answer?.needsReview }">
+  <div :id="`q-${q.id}`" class="q" :class="{ review: answer?.needsReview, rate: q.itemType === 'rating' }">
     <div class="top">
       <div class="label" :id="`l-${q.id}`">
         <small v-if="q.helpText" class="m help">{{ q.helpText }}</small>
@@ -11,7 +11,7 @@
     </div>
     <p v-if="answer?.needsReview" class="note">HR moved this to another form. Please check that your answer still fits.</p>
 
-    <template v-if="q.itemType === 'rating'">
+    <div v-if="q.itemType === 'rating'" class="ans">
       <div v-if="!readonly || answer" class="marks" role="radiogroup" :aria-labelledby="`l-${q.id}`">
         <label v-for="o in marks" :key="o.id" class="mark" :class="{ on: answer?.optionId === o.id && !answer?.isNa, ro: readonly }" :title="o.description">
           <input type="radio" :name="`m-${q.id}`" :value="o.id" :checked="answer?.optionId === o.id && !answer?.isNa" :disabled="readonly" @change="pick(o)">
@@ -22,7 +22,6 @@
           N/A
         </label>
       </div>
-      <p v-if="chosen?.description" class="m desc">{{ chosen.description }}</p>
       <template v-if="!readonly">
         <textarea
           v-if="answer?.optionId || answer?.comment" class="input cm" rows="1" :value="answer?.comment || ''"
@@ -33,7 +32,8 @@
         <span v-if="reason" class="field-err">{{ reason === 'top' ? 'A top mark needs a reason.' : 'A low score needs a reason.' }}</span>
       </template>
       <p v-else-if="answer?.comment" class="said">“{{ answer.comment }}”</p>
-    </template>
+      <p v-if="chosen?.description" class="m desc">{{ chosen.description }}</p>
+    </div>
 
     <template v-else-if="readonly">
       <p v-if="shownText(answer)" class="said text">{{ shownText(answer) }}</p>
@@ -86,6 +86,19 @@ const shownText = (a) => (props.q.itemType === 'number' ? a?.numericValue ?? '' 
 
 <style scoped>
 .q { padding: 1rem 0; border-top: 1px solid var(--border); scroll-margin-top: 90px; display: flex; flex-direction: column; gap: .55rem; }
+/* A rating is one compact row when there is room: question left, marks + comment right. */
+.ans { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem .75rem; min-width: 0; }
+.ans .marks { flex: none; max-width: 100%; }
+.ans .cm { flex: 1 1 240px; }
+.ans .said { flex: 1 1 200px; align-self: center; }
+.ans .desc { flex-basis: 100%; }
+@media (min-width: 1280px) {
+  .q.rate { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: .55rem 2rem; }
+  .q.rate .top { grid-column: 1; padding-top: .55rem; }
+  .q.rate .note { grid-column: 1; }
+  .q.rate .ans { grid-column: 2; grid-row: 1 / span 2; }
+  .q.rate .others { grid-column: 1 / -1; }
+}
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .label { font-size: .9rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
 .help { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
@@ -107,7 +120,9 @@ const shownText = (a) => (props.q.itemType === 'number' ? a?.numericValue ?? '' 
 .mark.ro { cursor: default; }
 .mark.ro:not(.on) { opacity: .45; }
 .desc { margin: 0; font-size: .8rem; }
-.cm { min-height: 44px; font-size: .86rem; padding: .6rem .85rem; }
+.cm { min-height: 42px; font-size: .86rem; padding: .6rem .85rem; resize: vertical; }
+/* Grows with the text instead of needing the drag handle. */
+@supports (field-sizing: content) { .cm { field-sizing: content; resize: none; } }
 .num { max-width: 160px; }
 .ack { display: flex; align-items: center; gap: .5rem; font-size: .88rem; }
 .said { margin: 0; font-size: .86rem; overflow-wrap: anywhere; }
