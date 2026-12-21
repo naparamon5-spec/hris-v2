@@ -74,13 +74,16 @@
     </div>
     <Pager v-model:page="page" :pages="pages" :total="total" :size="size" :class="{ 'bar-space': selected.length }" />
 
-    <!-- Bulk actions: tick pending requests (or Select all) and cancel them in one go. -->
+    <!-- Bulk actions: tick drafts (or Select all). Same actions as the rows' ⋮ menu; Edit needs just one. -->
     <Transition name="bar">
       <div v-if="selected.length" class="action-bar" role="toolbar" aria-label="Bulk actions">
         <div class="ab-count"><b>{{ selected.length }}</b><span>selected</span></div>
         <div class="ab-btns">
           <button class="btn btn-sm ab-ghost" @click="selected = []">Clear</button>
-          <button class="btn btn-sm btn-primary" @click="cancelSelected">Cancel {{ selected.length }}</button>
+          <button
+            v-for="a in bulkActions" :key="a.key" class="btn btn-sm" :class="a.danger ? 'btn-primary' : 'ab-ghost'"
+            :disabled="busy" @click="runBulk(a.key)"
+          >{{ a.key === 'edit' ? a.label : `${a.label} ${selected.length}` }}</button>
         </div>
       </div>
     </Transition>
@@ -512,8 +515,8 @@ onMounted(() => { refit(); window.addEventListener('resize', refit) })
 onBeforeUnmount(() => window.removeEventListener('resize', refit))
 watch([rows, page], refit)
 
-// ---- Multi-select: drafts (Active) can be cancelled together ----
-// No bulk endpoint (BACKEND.md §0 #9b): one POST /auth/requests/:type/:id/cancel per item.
+// ---- Multi-select: drafts (Active) can be sent or cancelled together ----
+// No bulk endpoint (BACKEND.md §0 #9b): one POST /auth/requests/:type/:id/send|cancel per item.
 const selected = ref([])
 const canPick = (r) => r.status === 'Active'
 const pickable = computed(() => rows.value.filter(canPick).map(r => r.id))
@@ -533,25 +536,38 @@ const toggleAll = () => {
 // Drop picks that are filtered out or no longer drafts; start fresh on another type.
 watch(pickable, (ids) => { selected.value = selected.value.filter(id => ids.includes(id)) })
 watch(type, () => { selected.value = [] })
-const cancelSelected = async () => {
+// What every ticked row allows, as in its ⋮ menu.
+const bulkActions = computed(() => {
+  const picked = source.value.filter(r => selected.value.includes(r.id))
+  if (!picked.length) return []
+  return actionsFor(picked[0]).filter(a =>
+    (a.key !== 'edit' || picked.length === 1) && picked.every(r => actionsFor(r).some(x => x.key === a.key)))
+})
+const BULK = {
+  send: { verb: 'Send', msg: 'will be sent to your approver.', done: 'Sent for Approval', failed: 'sent' },
+  cancel: { verb: 'Cancel', msg: 'will be cancelled. You can reverse them later.', done: 'Cancelled', failed: 'cancelled' }
+}
+const runBulk = async (key) => {
   const n = selected.value.length
-  const first = source.value.find(r => r.id === selected.value[0])
+  // One row: exactly what its ⋮ menu does.
+  if (n === 1) {
+    const r = source.value.find(x => x.id === selected.value[0])
+    if (r) runAction(r, key)
+    return
+  }
+  const b = BULK[key]
   const ok = await confirm({
-    title: `Cancel ${n === 1 ? 'this request' : `${n} requests`}?`,
-    message: `${n === 1 ? first?.no : `${n} draft ${meta.value.title} requests`} will be cancelled. You can reverse them later.`,
-    confirmText: n === 1 ? 'Yes, cancel it' : `Yes, cancel ${n}`,
-    cancelText: 'Keep them',
-    tone: 'danger',
-    icon: 'doc'
+    title: `${b.verb} ${n} requests?`, message: `${n} draft ${meta.value.title} requests ${b.msg}`,
+    confirmText: `Yes, ${b.verb.toLowerCase()} ${n}`, cancelText: 'Keep them', tone: ACTIONS[key].tone, icon: ACTIONS[key].icon
   })
   if (!ok) return
   busy.value = true
   const ids = [...selected.value]
-  const res = await Promise.allSettled(ids.map(id => api(`/auth/requests/${apiType.value}/${id}/cancel`, { method: 'POST' })))
-  const failed = res.filter(x => x.status === 'rejected').length
+  const res = await Promise.allSettled(ids.map(id => api(`/auth/requests/${apiType.value}/${id}/${key}`, { method: 'POST' })))
+  const bad = res.filter(x => x.status === 'rejected')
   selected.value = []
   busy.value = false
-  flash(failed ? `${n - failed} cancelled, ${failed} failed` : `${n} Record${n === 1 ? '' : 's'} Cancelled`)
+  flash(bad.length ? `${n - bad.length} ${b.failed}, ${bad.length} failed: ${apiError(bad[0].reason)}` : `${n} Records ${b.done}`)
   refresh()
 }
 </script>
@@ -576,6 +592,7 @@ tr.fresh td { animation: fresh 2.2s ease-out; }
 @media (max-width: 640px) {
   tbody tr { position: relative; }
   .table.stack td.pick { position: absolute; top: .3rem; left: 0; z-index: 1; width: auto; padding: .6rem .75rem; line-height: 1; }
+  .table.stack tr.picked td.pick { background: none; } /* its tint would cover the request no. */
   .table.stack td.pick input { width: 18px; height: 18px; }
   .table.stack td.no { display: block; text-align: left; padding: 0 2.75rem .45rem .5rem; }
   .table.stack tr:has(.pick input) td.no { padding-left: 2.35rem; }
@@ -605,6 +622,7 @@ tr.fresh td { animation: fresh 2.2s ease-out; }
   col.c-hrs { width: 7%; } col.c-appr { width: 17%; } col.c-stat { width: 116px; } col.c-act { width: 52px; }
   .why { max-width: none; }
   .acts { overflow: visible; }
+  .table td.pick, .table th.pick { text-overflow: clip; } /* no stray "…" beside the checkbox */
 }
 .no-x { overflow-x: hidden; }
 /* Tablets: keep the columns readable and let the table scroll sideways. */
