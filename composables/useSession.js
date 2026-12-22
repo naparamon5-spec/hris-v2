@@ -64,11 +64,21 @@ export const useSession = () => {
     memoAccess.value = memo
   }
 
+  // A refresh token left without an access token: get a new access token. False when signed out.
+  const resume = async () => {
+    try {
+      await api('/auth/me').then((me) => { user.value = me })
+      return true
+    } catch {
+      return !!access.value
+    }
+  }
+
   const reloadAccess = async () => {
     try { approver.value = await api('/auth/approvals/access') } catch { /* keep the old one */ }
   }
 
-  return { signedIn, signIn, signOut, clear, user, profile, access: approver, appraisalAccess, memoAccess, load, reloadAccess }
+  return { signedIn, signIn, signOut, clear, user, profile, access: approver, appraisalAccess, memoAccess, load, resume, reloadAccess }
 }
 
 // Header / Home / Profile view of the signed-in employee (BACKEND.md §5.1 toUser).

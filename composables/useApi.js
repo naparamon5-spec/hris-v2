@@ -1,5 +1,10 @@
 // Calls hris_server (docs/BACKEND.md §1.4). Bearer token on every call; on a 401 it
 // refreshes the token once and retries, otherwise it signs out and goes to /login.
+// Only the browser refreshes. Each refresh replaces the refresh token, and the server
+// treats a replaced one coming back later as stolen and ends the session. A refresh during
+// the server render could leave the browser holding the old token, so a page reload an hour
+// after sign-in (when the access token expires) signed people out. The server render just
+// fails the call instead, and the browser signs in again with the token it holds.
 const ACCESS = 'hris_access'
 const REFRESH = 'hris_refresh'
 const WEEK = 60 * 60 * 24 * 7
@@ -9,7 +14,7 @@ export const useTokens = () => ({
   refresh: useCookie(REFRESH, { sameSite: 'lax', maxAge: WEEK })
 })
 
-// One refresh at a time, shared by calls that fail together.
+// One refresh at a time, shared by calls that fail together (browser only).
 let refreshing = null
 
 export const useApi = () => {
@@ -36,6 +41,7 @@ export const useApi = () => {
         headers: { ...(opts.headers || {}), ...(access.value ? { Authorization: `Bearer ${access.value}` } : {}) }
       })
     } catch (e) {
+      if (import.meta.server) throw e
       const status = e?.response?.status
       const isAuthCall = url.startsWith('/public/')
       if (status === 401 && !isAuthCall && !retried && refresh.value) {
