@@ -27,6 +27,11 @@
           <b>Period {{ Number(p.code) }}<span v-if="p === periods[0] && isCurrentYear" class="now">Current</span></b>
           <small class="m">{{ p.range }}</small>
         </button>
+        <p v-if="!periods.length" class="none" role="status">
+          <template v-if="periodsLoading">Loading cut-offs…</template>
+          <template v-else-if="periodsError">Couldn't load your cut-offs. <button type="button" class="retry" @click="reloadPeriods()">Try again</button></template>
+          <template v-else>No cut-offs found</template>
+        </p>
       </div>
       <button type="button" class="nav" aria-label="Slide right (older periods)" :disabled="atEnd" @click="slide(1)">
         <AppIcon name="chevron" :size="16" />
@@ -35,7 +40,7 @@
 
     <div class="card sheet">
       <div class="th">
-        <div><b>Timesheet {{ year }}-{{ sel }}</b><small class="m">{{ current?.range }}</small></div>
+        <div><b>Timesheet {{ sel ? `${year}-${sel}` : year }}</b><small class="m">{{ current?.range }}</small></div>
         <div class="sum">
           <span><small>Basic</small><b>{{ fmt(sheet.totals.basic) }}</b></span>
           <span><small>OT</small><b>{{ fmt(sheet.totals.ot) }}</b></span>
@@ -62,9 +67,10 @@
             </tr>
           </tbody>
         </table>
-        <p v-if="loading" class="empty">Loading…</p>
+        <p v-if="loading || periodsLoading" class="empty">Loading…</p>
+        <p v-else-if="periodsError" class="empty">Your time records can't be shown right now.</p>
         <p v-else-if="loadError" class="empty">{{ loadError }}</p>
-        <p v-else-if="!sheet.data.length" class="empty">No time records for this period yet</p>
+        <p v-else-if="!sheet.data.length" class="empty">{{ sel ? 'No time records for this period yet' : 'No time records yet' }}</p>
       </div>
     </div>
     <Pager v-model:page="page" :pages="pages" :total="total" :size="size" />
@@ -76,8 +82,9 @@
 // GET /auth/timesheets/<year>-<code> (BACKEND.md §9.3). Total hours include paid leave.
 const api = useApi()
 const thisYear = new Date().getFullYear()
-const { data: allPeriods } = await useAsyncData('timesheet-periods',
-  () => api('/auth/pay-periods?type=timesheet').then(r => r.data || []).catch(() => []), { default: () => [], server: false })
+const { data: allPeriods, status: periodsStatus, error: periodsError, refresh: reloadPeriods } = await useAsyncData('timesheet-periods',
+  () => api('/auth/pay-periods?type=timesheet').then(r => r.data || []), { default: () => [], server: false })
+const periodsLoading = computed(() => ['idle', 'pending'].includes(periodsStatus.value))
 const years = computed(() => {
   const ys = [...new Set(allPeriods.value.map(p => Number(p.year)))].sort((a, b) => b - a)
   return ys.length ? ys : [thisYear]
@@ -209,6 +216,8 @@ const typeBadge = (d) =>
 .period small { font-size: .76rem; }
 .period.on { border-color: var(--ardent-red); box-shadow: 0 0 0 2px rgba(var(--brand-rgb),.2); }
 .now { flex: none; font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ardent-red); background: var(--brand-soft); padding: .1rem .4rem; border-radius: 999px; }
+.none { flex: 1; margin: 0; padding: .7rem 0; text-align: center; font-size: .88rem; color: var(--muted); cursor: default; }
+.retry { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--ardent-red); text-decoration: underline; cursor: pointer; }
 .nav { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--text); }
 .nav:hover:not(:disabled) { border-color: var(--ardent-red); color: var(--ardent-red); }
 .nav:disabled { opacity: .4; cursor: default; }
