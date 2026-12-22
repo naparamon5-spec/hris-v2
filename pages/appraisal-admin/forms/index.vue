@@ -15,14 +15,19 @@
       <p v-if="loading" class="state">Loading…</p>
       <p v-else-if="error" class="state bad">{{ error }} <a href="#" @click.prevent="load">Try again</a></p>
       <div v-else-if="tab === 'forms'" class="list">
-        <div v-for="t in templates" :key="t.id" class="card">
-          <b>{{ t.name }}</b>
+        <!-- The whole card opens the newest version (listed first); each version row opens its own. -->
+        <div v-for="t in templates" :key="t.id" class="card" :class="{ form: t.versions.length }">
+          <NuxtLink v-if="t.versions.length" :to="`/appraisal-admin/forms/${t.versions[0].id}`" class="name">{{ t.name }}</NuxtLink>
+          <b v-else>{{ t.name }}</b>
           <p v-if="t.description" class="m">{{ t.description }}</p>
           <ul>
             <li v-for="v in t.versions" :key="v.id">
-              <NuxtLink :to="`/appraisal-admin/forms/${v.id}`">Version {{ v.versionNo }}</NuxtLink>
-              <span class="badge" :class="`badge-${FORM_STATUS[v.status].tone}`">{{ FORM_STATUS[v.status].label }}</span>
-              <small v-if="v.publishedAt" class="m">{{ appraisalDate(v.publishedAt) }}</small>
+              <NuxtLink :to="`/appraisal-admin/forms/${v.id}`" class="ver">
+                <b>Version {{ v.versionNo }}</b>
+                <span class="badge" :class="`badge-${FORM_STATUS[v.status].tone}`">{{ FORM_STATUS[v.status].label }}</span>
+                <small v-if="v.publishedAt" class="m">{{ appraisalDate(v.publishedAt) }}</small>
+                <AppIcon name="chevron" :size="16" class="go" />
+              </NuxtLink>
             </li>
           </ul>
         </div>
@@ -95,9 +100,15 @@ const onScale = async () => {
 <style scoped>
 .list { display: grid; gap: .7rem; }
 .list p { margin: .2rem 0 0; font-size: .84rem; }
-.list ul { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .45rem; font-size: .88rem; }
-.list li { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .8rem; }
-.list li a { font-weight: 600; }
+.list ul { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .2rem; font-size: .88rem; }
+.form { position: relative; }
+.form:hover, .form:focus-within { border-color: var(--ardent-gray); box-shadow: var(--shadow-lg); }
+.name { font-weight: 700; color: inherit; text-decoration: none; }
+.name::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.ver { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .8rem; margin: 0 -.6rem; padding: .5rem .6rem; border-radius: 10px; color: inherit; text-decoration: none; }
+.ver:hover, .ver:focus-visible { background: #f1f2f4; }
+.ver:hover b { color: var(--ardent-red); }
+.go { margin-left: auto; color: var(--muted); }
 .scale { display: flex; flex-direction: column; gap: .2rem; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .scale:hover, .scale:focus-visible { border-color: var(--ardent-gray); box-shadow: var(--shadow-lg); }
 .scale span { font-size: .84rem; }
